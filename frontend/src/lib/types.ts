@@ -68,6 +68,23 @@ export interface DebtItem {
   interestRate: number; // Annual %
   monthlyPayment: number;
   remainingMonths: number;
+  balanceAsOf?: string | null;
+  balanceIsEstimate?: boolean;
+}
+
+export interface AssetAccount {
+  id: string;
+  name: string;
+  type: 'cash' | 'savings' | 'investment' | 'emergencyFund' | 'other';
+  balance: number;
+  asOfDate: string | null;
+  isEstimate: boolean;
+}
+
+export interface MoneyDateReview {
+  weekKey: string;
+  outcome: 'accepted' | 'dismissed' | 'deferred';
+  actionId?: string;
 }
 
 /** Debt profile summary */
@@ -272,6 +289,10 @@ export interface FinancialProfile {
    * action records an entry here so it is auditable and exactly reversible.
    */
   contributions: Contribution[];
+  /** Manually maintained named balances. These may be incomplete. */
+  accounts: AssetAccount[];
+  /** Outcome of the latest weekly Money Date interaction. */
+  moneyDateReview?: MoneyDateReview;
   /** Saved affordability scenarios */
   dreams?: Dream[];
   /** User's age in years — used to cap EMI tenure at retirement */

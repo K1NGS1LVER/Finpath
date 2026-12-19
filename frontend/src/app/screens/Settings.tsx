@@ -35,6 +35,8 @@ const EXPORT_KEYS: (keyof FinancialProfile)[] = [
   'emergencyFund',
   'goals',
   'contributions',
+  'accounts',
+  'moneyDateReview',
   'currency',
   'strategy',
   'monthlySurplusReserve',
@@ -149,7 +151,7 @@ export default function Settings() {
 
   const handleExport = () => {
     const state = useFinPathStore.getState();
-    const payload: Record<string, unknown> = { schemaVersion: 5 };
+    const payload: Record<string, unknown> = { schemaVersion: 6 };
     for (const key of EXPORT_KEYS) {
       payload[key as string] = (state as unknown as Record<string, unknown>)[key as string];
     }
