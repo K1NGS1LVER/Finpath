@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
 import {
@@ -6,23 +6,19 @@ import {
   Zap,
   Sparkles,
   TrendingUp,
-  ArrowRight,
   Sun,
   Moon,
   LogIn,
-  UserPlus,
-  Star,
-  MessageCircle,
   Check,
   Send,
   FileText,
   CalendarCheck,
   Coins,
-  ChevronRight,
+  Star,
+  MessageCircle,
 } from 'lucide-react';
 import FinPathLogo from '@/app/components/FinPathLogo';
 import { useCountUp, useInView } from './landing/hooks';
-import { FADE_UP, STAGGER } from './landing/variants';
 import { FeatGoals, FeatDebt, FeatPenny, FeatScenarios } from './landing/feature-demos';
 
 interface LandingProps {
@@ -32,13 +28,19 @@ interface LandingProps {
 
 type PennyMsg = { role: 'user' | 'penny'; text: string };
 
+const ALLOCATION = [
+  { label: 'House down payment', amount: '₹51,391', pct: 37.2, color: 'var(--teal)' },
+  { label: 'Vacation — Japan', amount: '₹23,789', pct: 17.2, color: 'var(--terracotta)' },
+  { label: 'Debt payoff', amount: '₹14,500', pct: 10.5, color: 'var(--rose)' },
+  { label: 'Emergency fund', amount: '₹3,000', pct: 2.2, color: 'var(--tertiary-accent)' },
+  { label: 'Monthly surplus', amount: '₹45,500', pct: 32.9, color: 'var(--accent)' },
+];
+
 export default function Landing({ isDark, setIsDark }: LandingProps) {
   const navigate = useNavigate();
   const pageRef = useRef<HTMLDivElement>(null);
 
   const [scrolled, setScrolled] = useState(false);
-  const [hAnim, setHAnim] = useState(0);
-  const [barAnim, setBarAnim] = useState(0);
   const [activeFeature, setActiveFeature] = useState(0);
   const [pennyMsgs, setPennyMsgs] = useState<PennyMsg[]>([]);
   const [pennyTyping, setPennyTyping] = useState(false);
@@ -49,53 +51,12 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
   const n1 = useCountUp(450, statsInView);
   const n2 = useCountUp(12000, statsInView);
 
-  // Hero card 3D tilt — follows cursor position across all corners
-  const heroCardRef = useRef<HTMLDivElement>(null);
-  const TILT_MAX = 6; // max degrees of tilt
-
-  const handleCardTilt = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    const card = heroCardRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    // Normalize cursor position to -1…+1 from center
-    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    // rotateY follows horizontal position, rotateX is inverted vertical
-    const rotY = x * TILT_MAX;
-    const rotX = -y * TILT_MAX;
-    card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.02)`;
-    card.style.boxShadow = `${-rotY * 1.5}px ${rotX * 1.5}px 60px -12px var(--accent-glow), var(--shadow-lg)`;
-  }, []);
-
-  const handleCardReset = useCallback(() => {
-    const card = heroCardRef.current;
-    if (!card) return;
-    card.style.transition = 'transform 0.5s cubic-bezier(0.22,1,0.36,1), box-shadow 0.5s ease';
-    card.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
-    card.style.boxShadow = 'var(--shadow-lg)';
-    // Restore fast transition for next mouse move
-    setTimeout(() => {
-      if (card) card.style.transition = 'transform 0.15s ease-out, box-shadow 0.3s ease';
-    }, 500);
-  }, []);
-
-  // Nav scroll transparency
   useEffect(() => {
     const el = pageRef.current;
     if (!el) return;
     const h = () => setScrolled(el.scrollTop > 40);
     el.addEventListener('scroll', h, { passive: true });
     return () => el.removeEventListener('scroll', h);
-  }, []);
-
-  // Hero card animation
-  useEffect(() => {
-    const t1 = setTimeout(() => setHAnim(78), 400);
-    const t2 = setTimeout(() => setBarAnim(62), 700);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
   }, []);
 
   // Penny chat loop
@@ -148,9 +109,6 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
     };
   }, [pennyInView]);
 
-  const hCirc = 2 * Math.PI * 70;
-  const hOffset = hCirc - (hAnim / 100) * hCirc;
-
   const FEATURES = [
     {
       Icon: Target,
@@ -178,23 +136,39 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
     },
   ];
 
+  const TESTIMONIALS = [
+    {
+      initials: 'AK',
+      quote:
+        "I've run P&Ls at Fortune 500 companies for 20 years. FinPath is the first tool that brings that rigour to personal finances. The scenario engine alone is worth it.",
+      name: 'Ananya Krishnan',
+      role: 'CFO, Bangalore-based SaaS',
+    },
+    {
+      initials: 'RV',
+      quote:
+        'My CA told me I was saving too little. I set a target in FinPath and within 3 months went from 12% to 26% savings rate. The auto-allocation removed all mental load.',
+      name: 'Rahul Venkatesh',
+      role: 'VP Product, Mumbai',
+    },
+    {
+      initials: 'PS',
+      quote:
+        'Debt payoff felt like guesswork until FinPath showed Avalanche vs Snowball side by side. I chose Avalanche and will save ₹1.8L in interest.',
+      name: 'Priya Sharma',
+      role: 'Engineering Lead, Delhi',
+    },
+  ];
+
   const FeatVisual = FEATURES[activeFeature].Visual;
 
   const scrollTo = (id: string) => {
     pageRef.current?.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const gradBtn: React.CSSProperties = {
-    background: 'linear-gradient(135deg, var(--accent) 40%, var(--secondary-accent) 140%)',
-    color: 'var(--on-accent)',
-    border: 'none',
-    cursor: 'pointer',
-    borderRadius: 99,
-    fontFamily: 'var(--font-display)',
-    fontWeight: 600,
-    boxShadow: '0 4px 16px var(--accent-glow)',
-    transition: 'all 200ms ease',
-  };
+  const sectionHead =
+    'font-display text-[clamp(30px,3.6vw,46px)] font-medium tracking-[-0.015em] leading-[1.08] text-foreground';
+  const muted = 'text-secondary';
 
   return (
     <div
@@ -202,717 +176,299 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
       className="h-screen w-full overflow-x-hidden overflow-y-auto scroll-smooth bg-background text-foreground"
       style={{ fontFamily: 'var(--font-body)' }}
     >
-      {/* ── NAV ── */}
+      {/* Navigation */}
       <nav
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 h-[68px] transition-colors"
         style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '14px 48px',
           background: scrolled ? 'var(--card)' : 'transparent',
-          backdropFilter: scrolled ? 'blur(20px)' : 'none',
-          WebkitBackdropFilter: scrolled ? 'blur(20px)' : 'none',
           borderBottom: `1px solid ${scrolled ? 'var(--border)' : 'transparent'}`,
-          transition: 'all 350ms ease',
         }}
       >
-        <FinPathLogo size={28} showWordmark wordmarkSize="18px" wordmarkGap={8} />
+        <FinPathLogo size={28} showWordmark wordmarkSize="19px" wordmarkGap={9} />
 
-        <div className="hidden md:flex items-center gap-7">
+        <div className="hidden md:flex items-center gap-8">
           {[
             ['Features', '#features'],
             ['How it works', '#how'],
             ['Testimonials', '#testimonials'],
-          ].map(([l, h]) => (
+          ].map(([label, href]) => (
             <a
-              key={l}
-              href={h}
+              key={label}
+              href={href}
               onClick={(e) => {
                 e.preventDefault();
-                scrollTo(h);
+                scrollTo(href);
               }}
               className="text-sm font-medium text-secondary hover:text-foreground transition-colors"
               style={{ textDecoration: 'none' }}
             >
-              {l}
+              {label}
             </a>
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             onClick={() => navigate('/auth')}
-            className="hidden md:inline-flex items-center gap-1.5"
-            style={{
-              padding: '9px 20px',
-              fontSize: 13,
-              fontWeight: 500,
-              borderRadius: 99,
-              background: 'transparent',
-              border: '1px solid var(--border)',
-              color: 'var(--secondary)',
-              cursor: 'pointer',
-              transition: 'all 200ms ease',
-              fontFamily: 'var(--font-display)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = 'var(--accent-glow)';
-              e.currentTarget.style.color = 'var(--foreground)';
-              e.currentTarget.style.background = 'var(--surface-tint)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = 'var(--border)';
-              e.currentTarget.style.color = 'var(--secondary)';
-              e.currentTarget.style.background = 'transparent';
-            }}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 h-9 text-sm font-medium text-secondary hover:text-foreground transition-colors"
+            style={{ borderRadius: 8 }}
           >
-            <LogIn size={14} strokeWidth={1.5} /> Sign In
+            <LogIn size={15} strokeWidth={1.7} /> Sign in
           </button>
-          <button
-            onClick={() => navigate('/auth')}
-            className="hidden md:inline-flex items-center gap-1.5"
-            style={{ ...gradBtn, padding: '9px 22px', fontSize: 13 }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 8px 24px var(--accent-glow)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = '';
-              e.currentTarget.style.boxShadow = '0 4px 16px var(--accent-glow)';
-            }}
-          >
-            <UserPlus size={14} strokeWidth={1.5} /> Get Started
+          <button onClick={() => navigate('/auth')} className="btn-primary h-9 px-4 text-[13px]">
+            Get started
           </button>
           <button
             onClick={() => setIsDark(!isDark)}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              background: 'var(--surface-tint)',
-              border: '1px solid var(--border)',
-              color: 'var(--secondary)',
-              cursor: 'pointer',
-              transition: 'all 200ms ease',
-            }}
+            aria-label="Toggle theme"
+            className="w-9 h-9 flex items-center justify-center border border-border text-secondary hover:text-foreground"
+            style={{ borderRadius: 8, background: 'transparent' }}
           >
-            {isDark ? <Sun size={15} strokeWidth={1.5} /> : <Moon size={15} strokeWidth={1.5} />}
-          </button>
-          <button
-            onClick={() => navigate('/auth')}
-            className="md:hidden"
-            style={{ ...gradBtn, padding: '7px 16px', fontSize: 12 }}
-          >
-            Start
+            {isDark ? <Sun size={15} strokeWidth={1.6} /> : <Moon size={15} strokeWidth={1.6} />}
           </button>
         </div>
       </nav>
 
-      {/* ── HERO ── */}
-      <section
-        style={{
-          minHeight: '100vh',
-          display: 'flex',
-          alignItems: 'center',
-          padding: '100px 48px 60px',
-          position: 'relative',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            overflow: 'hidden',
-            pointerEvents: 'none',
-            zIndex: 0,
-          }}
-        >
-          <div
-            className="landing-blob-hero-primary"
-            style={{
-              position: 'absolute',
-              top: '15%',
-              left: '10%',
-              width: '55vw',
-              height: '55vh',
-              borderRadius: '50%',
-              background: 'var(--accent-glow)',
-              filter: 'blur(100px)',
-            }}
-          />
-          <div
-            className="landing-blob-hero-secondary"
-            style={{
-              position: 'absolute',
-              bottom: '20%',
-              right: '10%',
-              width: '40vw',
-              height: '45vh',
-              borderRadius: '50%',
-              background: 'var(--secondary-accent-glow)',
-              filter: 'blur(80px)',
-            }}
-          />
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-[60px] items-center w-full max-w-[1280px] mx-auto relative z-10">
-          {/* Copy */}
+      {/* Hero */}
+      <section className="relative flex items-center px-6 md:px-12 pt-[120px] pb-16 md:min-h-[100vh]">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-16 items-center w-full max-w-[1240px] mx-auto">
           <div className="text-center lg:text-left">
             <motion.h1
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.05 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="font-display text-foreground"
               style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(44px,5vw,72px)',
-                fontWeight: 700,
-                letterSpacing: '-0.03em',
-                lineHeight: 1.05,
-                color: 'var(--foreground)',
-                marginBottom: 22,
+                fontSize: 'clamp(46px, 6vw, 82px)',
+                fontWeight: 500,
+                letterSpacing: '-0.022em',
+                lineHeight: 0.98,
+                marginBottom: 26,
               }}
             >
-              Every rupee has a{' '}
-              <span
-                style={{
-                  backgroundImage:
-                    'linear-gradient(135deg, var(--accent) 0%, var(--secondary-accent) 55%, var(--tertiary-accent) 100%)',
-                  WebkitBackgroundClip: 'text',
-                  backgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                }}
-              >
-                destination
-              </span>
+              Every rupee has a destination.
             </motion.h1>
 
             <motion.p
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}
-              style={{
-                fontSize: 18,
-                color: 'var(--secondary)',
-                lineHeight: 1.7,
-                marginBottom: 36,
-                maxWidth: 480,
-              }}
-              className="mx-auto lg:mx-0"
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}
+              className="text-secondary mx-auto lg:mx-0"
+              style={{ fontSize: 18, lineHeight: 1.65, marginBottom: 34, maxWidth: 460 }}
             >
-              FinPath maps your income to every goal, debt, and reserve — automatically. No
+              FinPath maps your income to every goal, debt, and reserve automatically. No
               spreadsheets. No guesswork.
             </motion.p>
 
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.35 }}
-              className="flex flex-col sm:flex-row justify-center lg:justify-start gap-3 flex-wrap mb-9"
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: 0.22 }}
+              className="flex flex-col sm:flex-row justify-center lg:justify-start gap-3 mb-9"
             >
-              <button
-                onClick={() => navigate('/auth')}
-                style={{
-                  ...gradBtn,
-                  padding: '14px 28px',
-                  fontSize: 15,
-                  boxShadow: '0 6px 24px var(--accent-glow)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.transform = 'translateY(-2px)';
-                  e.currentTarget.style.boxShadow = '0 12px 36px var(--accent-glow)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.transform = '';
-                  e.currentTarget.style.boxShadow = '0 6px 24px var(--accent-glow)';
-                }}
-              >
-                Start My Journey <ArrowRight size={16} strokeWidth={2} />
+              <button onClick={() => navigate('/auth')} className="btn-primary h-12 px-7 text-base">
+                Start My Journey
               </button>
               <button
                 onClick={() => navigate('/?demo=1')}
-                style={{
-                  padding: '14px 28px',
-                  borderRadius: 99,
-                  fontSize: 15,
-                  fontWeight: 500,
-                  background: 'var(--surface-tint)',
-                  color: 'var(--foreground)',
-                  border: '1px solid var(--border)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  cursor: 'pointer',
-                  transition: 'all 200ms ease',
-                }}
-                onMouseEnter={(e) => {
-                  const el = e.currentTarget;
-                  el.style.borderColor = 'var(--accent-glow)';
-                  el.style.transform = 'translateY(-2px)';
-                }}
-                onMouseLeave={(e) => {
-                  const el = e.currentTarget;
-                  el.style.borderColor = 'var(--border)';
-                  el.style.transform = '';
-                }}
+                className="inline-flex items-center justify-center h-12 px-7 text-base font-medium text-foreground border border-border hover:border-[var(--accent-border-subtle)] transition-colors"
+                style={{ borderRadius: 10, background: 'transparent' }}
               >
-                View demo <ArrowRight size={14} strokeWidth={2} />
+                View demo
               </button>
             </motion.div>
 
-            {/* Social proof */}
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.5 }}
-              className="flex items-center justify-center lg:justify-start gap-2.5"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.35 }}
+              className="flex items-center justify-center lg:justify-start gap-3"
             >
               <div className="flex">
                 {['AK', 'RV', 'PS', 'MG', 'SN'].map((i, idx) => (
                   <div
                     key={i}
+                    className="flex items-center justify-center bg-card border border-border text-[9px] font-semibold text-secondary"
                     style={{
-                      width: 22,
-                      height: 22,
+                      width: 26,
+                      height: 26,
                       borderRadius: '50%',
-                      background: 'var(--accent-subtle)',
-                      border: '2px solid var(--border)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 7,
-                      fontWeight: 700,
-                      color: 'var(--accent-text)',
-                      marginLeft: idx ? -6 : 0,
-                      flexShrink: 0,
+                      marginLeft: idx ? -7 : 0,
                     }}
                   >
                     {i}
                   </div>
                 ))}
               </div>
-              <div>
-                <div className="flex gap-0.5 mb-0.5">
+              <div className="flex items-center gap-2">
+                <div className="flex gap-0.5">
                   {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={9} fill="var(--amber)" color="var(--amber)" />
+                    <Star key={s} size={11} fill="var(--amber)" color="var(--amber)" />
                   ))}
                 </div>
-                <p style={{ fontSize: 10, color: 'var(--secondary)' }}>
-                  Trusted by <strong style={{ color: 'var(--foreground)' }}>12,000+</strong> Indian
-                  professionals
+                <p className="text-xs text-secondary">
+                  Trusted by <strong className="text-foreground font-semibold">12,000+</strong>{' '}
+                  Indian professionals
                 </p>
               </div>
             </motion.div>
           </div>
 
-          {/* Hero card — interactive 3D tilt that follows cursor */}
+          {/* Allocation statement */}
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 22 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-            className="flex justify-center lg:justify-end"
-            style={{ perspective: 1200 }}
+            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+            className="w-full justify-self-center lg:justify-self-end"
+            style={{ maxWidth: 520 }}
           >
             <div
-              ref={heroCardRef}
-              style={{
-                position: 'relative',
-                width: '100%',
-                maxWidth: 560,
-                background: 'var(--card)',
-                backdropFilter: 'blur(32px)',
-                WebkitBackdropFilter: 'blur(32px)',
-                border: '1px solid var(--border)',
-                borderRadius: 32,
-                overflow: 'hidden',
-                boxShadow: 'var(--shadow-lg)',
-                transformStyle: 'preserve-3d',
-                transition: 'transform 0.15s ease-out, box-shadow 0.3s ease',
-                willChange: 'transform',
-              }}
-              onMouseMove={handleCardTilt}
-              onMouseLeave={handleCardReset}
+              className="bg-card border border-border overflow-hidden"
+              style={{ borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-md)' }}
             >
-              <div
-                style={{
-                  position: 'absolute',
-                  top: -40,
-                  right: -40,
-                  width: 180,
-                  height: 180,
-                  borderRadius: '50%',
-                  background: 'var(--accent)',
-                  opacity: 0.08,
-                  filter: 'blur(40px)',
-                  pointerEvents: 'none',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: -32,
-                  left: -32,
-                  width: 180,
-                  height: 180,
-                  borderRadius: '50%',
-                  background: 'var(--secondary-accent)',
-                  opacity: 0.06,
-                  filter: 'blur(40px)',
-                  pointerEvents: 'none',
-                }}
-              />
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '14px 22px',
-                  borderBottom: '1px solid var(--border)',
-                }}
-              >
-                {['var(--red)', 'var(--amber)', 'var(--green)'].map((c) => (
+              <div className="flex items-baseline justify-between px-6 pt-5 pb-3">
+                <span className="text-sm font-medium text-secondary">December allocation</span>
+                <span className="text-xs text-tertiary">Auto-balanced</span>
+              </div>
+              <div className="px-6 pb-5">
+                <p className="text-xs text-tertiary mb-1">Monthly income</p>
+                <p
+                  className="font-display text-foreground slashed-zero"
+                  style={{ fontSize: 46, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1 }}
+                >
+                  ₹1,38,180
+                </p>
+              </div>
+
+              <div className="px-6 pb-5">
+                <div
+                  className="flex w-full overflow-hidden"
+                  style={{ height: 10, borderRadius: 4, gap: 2 }}
+                >
+                  {ALLOCATION.map((a) => (
+                    <div
+                      key={a.label}
+                      style={{ width: `${a.pct}%`, background: a.color, borderRadius: 2 }}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div className="border-t border-border">
+                {ALLOCATION.map((a) => (
                   <div
-                    key={c}
-                    style={{ width: 10, height: 10, borderRadius: '50%', background: c }}
-                  />
+                    key={a.label}
+                    className="flex items-center justify-between px-6 py-3 border-b border-border last:border-b-0"
+                  >
+                    <span className="flex items-center gap-2.5 text-sm text-secondary">
+                      <span style={{ width: 8, height: 8, borderRadius: 2, background: a.color }} />
+                      {a.label}
+                    </span>
+                    <span
+                      className="text-sm text-foreground slashed-zero"
+                      style={{ fontWeight: 600 }}
+                    >
+                      {a.amount}
+                      <span className="text-tertiary font-normal" style={{ fontWeight: 400 }}>
+                        {' '}
+                        /mo
+                      </span>
+                    </span>
+                  </div>
                 ))}
               </div>
-              <div style={{ padding: '36px 40px' }}>
-                <div style={{ display: 'flex', gap: 36, alignItems: 'flex-start' }}>
-                  <div style={{ position: 'relative', width: 152, height: 152, flexShrink: 0 }}>
-                    <svg
-                      width={152}
-                      height={152}
-                      viewBox="0 0 160 160"
-                      style={{ transform: 'rotate(-90deg)', width: '100%', height: '100%' }}
-                    >
-                      <defs>
-                        <linearGradient id="hero-ring-g" x1="0" y1="0" x2="1" y2="1">
-                          <stop offset="0%" stopColor="var(--accent)" />
-                          <stop offset="40%" stopColor="var(--accent)" />
-                          <stop offset="100%" stopColor="var(--secondary-accent)" />
-                        </linearGradient>
-                      </defs>
-                      <circle
-                        cx="80"
-                        cy="80"
-                        r="70"
-                        fill="none"
-                        stroke="var(--border)"
-                        strokeWidth="12"
-                        strokeDasharray="6 6"
-                      />
-                      <circle
-                        cx="80"
-                        cy="80"
-                        r="70"
-                        fill="none"
-                        stroke="url(#hero-ring-g)"
-                        strokeWidth="12"
-                        strokeDasharray={hCirc}
-                        strokeDashoffset={hOffset}
-                        strokeLinecap="round"
-                        style={{
-                          transition: 'stroke-dashoffset 1500ms cubic-bezier(0.4,0,0.2,1)',
-                          filter: 'drop-shadow(0 0 6px var(--accent-glow))',
-                        }}
-                      />
-                    </svg>
-                    <div
-                      style={{
-                        position: 'absolute',
-                        inset: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                      }}
-                    >
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-display)',
-                          fontSize: 36,
-                          fontWeight: 700,
-                          color: 'var(--foreground)',
-                          fontVariantNumeric: 'slashed-zero tabular-nums',
-                        }}
-                      >
-                        {hAnim}
-                      </span>
-                      <span
-                        style={{
-                          fontSize: 11,
-                          textTransform: 'uppercase',
-                          letterSpacing: '0.08em',
-                          color: 'var(--tertiary)',
-                          fontWeight: 600,
-                          marginTop: 2,
-                        }}
-                      >
-                        Score
-                      </span>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 16, flex: 1 }}>
-                    {[
-                      { label: 'Monthly Income', val: '₹1,20,000', color: 'var(--foreground)' },
-                      { label: 'Surplus', val: '₹34,500', color: 'var(--foreground)' },
-                      { label: 'Savings Rate', val: '28.8%', color: 'var(--green-text)' },
-                    ].map((s) => (
-                      <div
-                        key={s.label}
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                        }}
-                      >
-                        <span style={{ fontSize: 15, color: 'var(--secondary)' }}>{s.label}</span>
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: 15,
-                            fontWeight: 600,
-                            color: s.color,
-                            fontVariantNumeric: 'slashed-zero tabular-nums',
-                          }}
-                        >
-                          {s.val}
-                        </span>
-                      </div>
-                    ))}
-                    <div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          marginBottom: 6,
-                        }}
-                      >
-                        <span style={{ fontSize: 15, color: 'var(--secondary)' }}>
-                          Emergency Fund
-                        </span>
-                        <span
-                          style={{
-                            fontFamily: 'var(--font-display)',
-                            fontSize: 14,
-                            fontWeight: 600,
-                            color: 'var(--foreground)',
-                            fontVariantNumeric: 'slashed-zero tabular-nums',
-                          }}
-                        >
-                          62%
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          width: '100%',
-                          height: 6,
-                          borderRadius: 99,
-                          background: 'var(--border)',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        <div
-                          style={{
-                            height: '100%',
-                            width: `${barAnim}%`,
-                            borderRadius: 99,
-                            background: 'var(--accent)',
-                            transition: 'width 1200ms cubic-bezier(.22,1,.36,1)',
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
+
+              <div
+                className="px-6 py-4 text-xs text-tertiary"
+                style={{ background: 'var(--surface-tint)' }}
+              >
+                Every goal is on track. Emergency reserve covers 4.2 months.
               </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ── STATS BAR ── */}
+      {/* Stats */}
       <div
         ref={statsRef}
-        style={{
-          background: 'var(--surface-tint)',
-          borderTop: '1px solid var(--border)',
-          borderBottom: '1px solid var(--border)',
-          padding: '28px 48px',
-        }}
+        className="border-y border-border px-6 md:px-12 py-8"
+        style={{ background: 'var(--surface-tint)' }}
       >
-        <div
-          style={{
-            maxWidth: 1280,
-            margin: '0 auto',
-            display: 'flex',
-            justifyContent: 'space-around',
-            flexWrap: 'wrap',
-            gap: 24,
-          }}
-        >
+        <div className="max-w-[1240px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8">
           {[
-            { Icon: Coins, val: `₹${n1}Cr`, label: 'tracked across goals', color: 'var(--accent)' },
-            {
-              Icon: Target,
-              val: `${n2.toLocaleString('en-IN')}+`,
-              label: 'active users',
-              color: 'var(--secondary-accent)',
-            },
-            { Icon: Star, val: '4.9', label: 'average rating', color: 'var(--amber)' },
+            { Icon: Coins, val: `₹${n1}Cr`, label: 'tracked across goals' },
+            { Icon: Target, val: `${n2.toLocaleString('en-IN')}+`, label: 'active users' },
+            { Icon: Star, val: '4.9', label: 'average rating' },
           ].map((s) => (
-            <div
-              key={s.label}
-              style={{
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <s.Icon size={20} strokeWidth={1.5} color={s.color} />
+            <div key={s.label} className="flex items-baseline gap-3">
+              <s.Icon
+                size={18}
+                strokeWidth={1.6}
+                className="text-secondary shrink-0 translate-y-0.5"
+              />
               <p
-                style={{
-                  fontFamily: 'var(--font-display)',
-                  fontSize: 28,
-                  fontWeight: 700,
-                  color: s.color,
-                  letterSpacing: '-0.02em',
-                  fontVariantNumeric: 'slashed-zero tabular-nums',
-                }}
+                className="font-display text-foreground slashed-zero"
+                style={{ fontSize: 34, fontWeight: 500, letterSpacing: '-0.02em' }}
               >
                 {s.val}
               </p>
-              <p style={{ fontSize: 13, color: 'var(--secondary)' }}>{s.label}</p>
+              <p className="text-sm text-tertiary">{s.label}</p>
             </div>
           ))}
         </div>
       </div>
 
-      {/* ── FEATURES ── */}
-      <section id="features" style={{ padding: '100px 48px' }}>
-        <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={FADE_UP}
-            style={{ textAlign: 'center', marginBottom: 60 }}
-          >
-            <p
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: 'var(--accent-text)',
-                marginBottom: 14,
-              }}
-            >
-              Everything you need
+      {/* Features */}
+      <section id="features" className="px-6 md:px-12 py-20 md:py-28">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="max-w-[620px] mb-12">
+            <h2 className={sectionHead}>Your CFO, in your pocket</h2>
+            <p className={`mt-4 text-[17px] leading-relaxed ${muted}`}>
+              The financial clarity of a corporate treasury desk, built for Indian professionals.
             </p>
-            <h2
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(32px,4vw,52px)',
-                fontWeight: 700,
-                letterSpacing: '-0.025em',
-                color: 'var(--foreground)',
-                marginBottom: 14,
-              }}
-            >
-              Your CFO, in your pocket
-            </h2>
-            <p
-              style={{
-                fontSize: 17,
-                color: 'var(--secondary)',
-                maxWidth: 520,
-                margin: '0 auto',
-                lineHeight: 1.65,
-              }}
-            >
-              The financial clarity of a corporate treasury desk — built for Indian professionals.
-            </p>
-          </motion.div>
+          </div>
 
-          <div className="grid grid-cols-1 lg:[grid-template-columns:2fr_3fr] gap-7 items-stretch">
-            {/* Tabs */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-6 items-start">
+            <div className="flex flex-col gap-2">
               {FEATURES.map((f, i) => {
                 const active = activeFeature === i;
                 return (
                   <button
-                    key={i}
+                    key={f.title}
                     onClick={() => setActiveFeature(i)}
+                    className="text-left px-4 py-4 transition-colors"
                     style={{
-                      textAlign: 'left',
-                      padding: '16px 18px',
-                      borderRadius: 16,
-                      background: active ? 'var(--accent-subtle)' : 'var(--surface-tint)',
-                      border: `1px solid ${active ? 'var(--accent-glow)' : 'var(--border)'}`,
-                      cursor: 'pointer',
-                      transition: 'all 200ms ease',
+                      borderRadius: 'var(--radius-md)',
+                      background: active ? 'var(--accent-subtle)' : 'transparent',
+                      border: `1px solid ${active ? 'var(--accent-border-subtle)' : 'var(--border)'}`,
                     }}
                   >
-                    <div
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 10,
-                        marginBottom: active ? 8 : 0,
-                      }}
-                    >
-                      <div
+                    <div className="flex items-center gap-3">
+                      <span
+                        className="flex items-center justify-center shrink-0"
                         style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: 9,
-                          background: active ? 'var(--accent-subtle)' : 'var(--surface-hover)',
-                          border: `1px solid ${active ? 'var(--accent-glow)' : 'var(--border)'}`,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          width: 30,
+                          height: 30,
+                          borderRadius: 8,
                           color: active ? 'var(--accent)' : 'var(--tertiary)',
-                          flexShrink: 0,
+                          background: 'var(--surface-tint)',
                         }}
                       >
-                        <f.Icon size={15} strokeWidth={1.5} />
-                      </div>
+                        <f.Icon size={15} strokeWidth={1.6} />
+                      </span>
                       <span
+                        className="text-sm"
                         style={{
-                          fontSize: 14,
                           fontWeight: 600,
                           color: active ? 'var(--foreground)' : 'var(--secondary)',
-                          flex: 1,
                         }}
                       >
                         {f.title}
                       </span>
-                      {active && <ChevronRight size={14} color="var(--accent)" strokeWidth={2} />}
                     </div>
                     {active && (
-                      <p
-                        style={{
-                          fontSize: 13,
-                          color: 'var(--secondary)',
-                          lineHeight: 1.6,
-                          paddingLeft: 42,
-                        }}
-                      >
+                      <p className="text-[13px] leading-relaxed text-secondary pl-[42px] pt-2">
                         {f.desc}
                       </p>
                     )}
@@ -921,110 +477,30 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
               })}
             </div>
 
-            {/* Visual panel */}
             <div
-              style={{
-                background: 'var(--card)',
-                backdropFilter: 'blur(28px)',
-                WebkitBackdropFilter: 'blur(28px)',
-                borderRadius: 22,
-                border: '1px solid var(--border)',
-                overflow: 'hidden',
-                boxShadow: 'var(--shadow-md)',
-                display: 'flex',
-                flexDirection: 'column',
-              }}
+              className="bg-card border border-border overflow-hidden"
+              style={{ borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-sm)' }}
             >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '11px 16px',
-                  borderBottom: '1px solid var(--border)',
-                  background: 'var(--surface-tint)',
-                }}
-              >
-                {['var(--red)', 'var(--amber)', 'var(--green)'].map((c) => (
-                  <div
-                    key={c}
-                    style={{ width: 10, height: 10, borderRadius: '50%', background: c }}
-                  />
-                ))}
-                <span style={{ fontSize: 10, color: 'var(--tertiary)', marginLeft: 8 }}>
+              <div className="flex items-center justify-between px-5 py-3 border-b border-border">
+                <span className="text-xs font-medium text-secondary">
                   {FEATURES[activeFeature].title}
                 </span>
+                <span className="text-[11px] text-tertiary">Live preview</span>
               </div>
-              <div style={{ flex: 1 }}>
-                <FeatVisual />
-              </div>
+              <FeatVisual />
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── HOW IT WORKS ── */}
-      <section
-        id="how"
-        style={{
-          padding: '100px 48px',
-          background: 'var(--surface-tint)',
-          borderTop: '1px solid var(--border)',
-          borderBottom: '1px solid var(--border)',
-        }}
-      >
-        <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={FADE_UP}
-            style={{ textAlign: 'center', marginBottom: 60 }}
-          >
-            <p
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: 'var(--accent-text)',
-                marginBottom: 14,
-              }}
-            >
-              Simple by design
-            </p>
-            <h2
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(28px,3.5vw,48px)',
-                fontWeight: 700,
-                letterSpacing: '-0.025em',
-                color: 'var(--foreground)',
-              }}
-            >
-              Up and running in 5 minutes
-            </h2>
-          </motion.div>
+      {/* How it works */}
+      <section id="how" className="px-6 md:px-12 py-20 md:py-28 border-y border-border">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="max-w-[620px] mb-12">
+            <h2 className={sectionHead}>Up and running in 5 minutes</h2>
+          </div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={STAGGER}
-            className="grid grid-cols-1 md:grid-cols-3 gap-7 relative"
-          >
-            <div
-              className="hidden md:block absolute"
-              style={{
-                top: 40,
-                left: '16.5%',
-                right: '16.5%',
-                height: 1,
-                background: 'linear-gradient(90deg, var(--accent), var(--secondary-accent))',
-                opacity: 0.25,
-                zIndex: 0,
-              }}
-            />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
                 Icon: FileText,
@@ -1044,290 +520,129 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
                 title: 'Check in monthly',
                 desc: "A simple checklist every month. Mark what you've done, celebrate wins, watch your net worth grow.",
               },
-            ].map((s, i) => (
-              <motion.div
-                key={i}
-                variants={FADE_UP}
-                style={{
-                  padding: 28,
-                  borderRadius: 20,
-                  background: 'var(--card)',
-                  border: '1px solid var(--border)',
-                  backdropFilter: 'blur(24px)',
-                  WebkitBackdropFilter: 'blur(24px)',
-                  boxShadow: 'var(--shadow-sm)',
-                  position: 'relative',
-                  zIndex: 1,
-                }}
-              >
-                <div
-                  style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 14,
-                    background: 'linear-gradient(135deg, var(--accent), var(--secondary-accent))',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 16,
-                  }}
-                >
-                  <s.Icon size={20} strokeWidth={1.5} color="var(--on-accent)" />
+            ].map((s) => (
+              <div key={s.n} className="pt-5 border-t border-border">
+                <div className="flex items-center justify-between mb-6">
+                  <span
+                    className="font-display text-tertiary"
+                    style={{ fontSize: 30, fontWeight: 400, letterSpacing: '-0.02em' }}
+                  >
+                    {s.n}
+                  </span>
+                  <s.Icon size={18} strokeWidth={1.5} className="text-secondary" />
                 </div>
-                <p
-                  style={{
-                    fontSize: 11,
-                    fontWeight: 700,
-                    color: 'var(--tertiary)',
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                    marginBottom: 6,
-                  }}
-                >
-                  {s.n}
-                </p>
                 <h3
-                  style={{
-                    fontFamily: 'var(--font-display)',
-                    fontSize: 18,
-                    fontWeight: 700,
-                    color: 'var(--foreground)',
-                    marginBottom: 10,
-                    letterSpacing: '-0.01em',
-                  }}
+                  className="font-display text-foreground mb-2"
+                  style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.01em' }}
                 >
                   {s.title}
                 </h3>
-                <p style={{ fontSize: 14, color: 'var(--secondary)', lineHeight: 1.65 }}>
-                  {s.desc}
-                </p>
-              </motion.div>
+                <p className="text-sm leading-relaxed text-secondary">{s.desc}</p>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ── PENNY DEMO ── */}
-      <section style={{ padding: '100px 48px' }}>
+      {/* Penny demo */}
+      <section className="px-6 md:px-12 py-20 md:py-28">
         <div
           ref={pennyRef}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-[64px] items-center max-w-[1100px] mx-auto"
+          className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center max-w-[1080px] mx-auto"
         >
-          {/* Text */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            variants={FADE_UP}
-            className="text-center lg:text-left"
-          >
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '5px 14px',
-                borderRadius: 99,
-                background: 'var(--accent-subtle)',
-                border: '1px solid var(--accent-glow)',
-                marginBottom: 20,
-              }}
-            >
-              <Sparkles size={12} strokeWidth={1.5} color="var(--accent)" />
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: 700,
-                  color: 'var(--accent-text)',
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                Meet Penny
-              </span>
-            </div>
-            <h2
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(28px,3.5vw,44px)',
-                fontWeight: 700,
-                letterSpacing: '-0.025em',
-                color: 'var(--foreground)',
-                marginBottom: 16,
-                lineHeight: 1.1,
-              }}
-            >
-              Your AI financial companion
-            </h2>
-            <p
-              style={{ fontSize: 16, color: 'var(--secondary)', lineHeight: 1.7, marginBottom: 28 }}
-            >
+          <div className="text-center lg:text-left">
+            <h2 className={sectionHead}>Your AI financial companion</h2>
+            <p className={`mt-4 mb-7 text-base leading-relaxed ${muted}`}>
               Penny knows your full financial picture — income, goals, debts, timeline. Ask her
               anything, any time.
             </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="flex flex-col gap-3">
               {[
                 'Reads your full anonymized financial plan',
                 'Answers questions in plain language',
                 'Proactively flags risks and opportunities',
-              ].map((item, i) => (
-                <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div
+              ].map((item) => (
+                <div key={item} className="flex items-center gap-2.5">
+                  <span
+                    className="flex items-center justify-center shrink-0"
                     style={{
                       width: 20,
                       height: 20,
                       borderRadius: '50%',
                       background: 'var(--green-subtle)',
-                      border: '1px solid var(--green)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
+                      color: 'var(--green-text)',
                     }}
                   >
-                    <Check size={11} strokeWidth={2.5} color="var(--green)" />
-                  </div>
-                  <span style={{ fontSize: 14, color: 'var(--secondary)' }}>{item}</span>
+                    <Check size={11} strokeWidth={2.5} />
+                  </span>
+                  <span className="text-sm text-secondary">{item}</span>
                 </div>
               ))}
             </div>
-          </motion.div>
+          </div>
 
-          {/* Chat window */}
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.15 }}
-            variants={{
-              hidden: { opacity: 0, y: 24 },
-              visible: {
-                opacity: 1,
-                y: 0,
-                transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] as const, delay: 0.15 },
-              },
-            }}
-            style={{
-              background: 'var(--card)',
-              backdropFilter: 'blur(32px)',
-              WebkitBackdropFilter: 'blur(32px)',
-              borderRadius: 24,
-              border: '1px solid var(--border)',
-              overflow: 'hidden',
-              boxShadow: 'var(--shadow-lg)',
-            }}
+          <div
+            className="bg-card border border-border overflow-hidden"
+            style={{ borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-sm)' }}
           >
-            <div
-              style={{
-                padding: '14px 20px',
-                borderBottom: '1px solid var(--border)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                background: 'var(--surface-tint)',
-              }}
-            >
+            <div className="flex items-center gap-3 px-5 py-3.5 border-b border-border">
               <div
+                className="flex items-center justify-center text-sm font-semibold"
                 style={{
-                  width: 36,
-                  height: 36,
+                  width: 34,
+                  height: 34,
                   borderRadius: '50%',
-                  background: 'linear-gradient(135deg, var(--accent), var(--secondary-accent))',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  background: 'var(--accent)',
                   color: 'var(--on-accent)',
-                  fontSize: 14,
-                  fontWeight: 700,
-                  flexShrink: 0,
                 }}
               >
                 P
               </div>
               <div>
-                <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--foreground)' }}>Penny</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <div
-                    style={{
-                      width: 6,
-                      height: 6,
-                      borderRadius: '50%',
-                      background: 'var(--green)',
-                      boxShadow: '0 0 6px var(--green)',
-                    }}
-                  />
-                  <p style={{ fontSize: 11, color: 'var(--green-text)' }}>
-                    Online · reading your plan
-                  </p>
-                </div>
+                <p className="text-sm font-semibold text-foreground">Penny</p>
+                <p className="text-[11px] text-tertiary">Online · reading your plan</p>
               </div>
             </div>
 
-            <div
-              style={{
-                padding: 16,
-                minHeight: 256,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 10,
-                justifyContent: 'flex-end',
-              }}
-            >
+            <div className="p-4 flex flex-col gap-2.5 justify-end" style={{ minHeight: 256 }}>
               {pennyMsgs.length === 0 && (
-                <p
-                  style={{
-                    textAlign: 'center',
-                    fontSize: 13,
-                    color: 'var(--tertiary)',
-                    padding: '24px 0',
-                  }}
-                >
+                <p className="text-center text-[13px] text-tertiary py-6">
                   Penny is ready to help...
                 </p>
               )}
               {pennyMsgs.map((m, i) => (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, y: 10, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                  style={{
-                    display: 'flex',
-                    justifyContent: m.role === 'user' ? 'flex-end' : 'flex-start',
-                    gap: 8,
-                    alignItems: 'flex-end',
-                  }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                  className={`flex items-end gap-2 ${
+                    m.role === 'user' ? 'justify-end' : 'justify-start'
+                  }`}
                 >
                   {m.role === 'penny' && (
                     <div
+                      className="flex items-center justify-center text-[11px] font-semibold shrink-0"
                       style={{
-                        width: 28,
-                        height: 28,
+                        width: 26,
+                        height: 26,
                         borderRadius: '50%',
-                        background:
-                          'linear-gradient(135deg, var(--accent), var(--secondary-accent))',
+                        background: 'var(--accent)',
                         color: 'var(--on-accent)',
-                        fontSize: 11,
-                        fontWeight: 700,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0,
                       }}
                     >
                       P
                     </div>
                   )}
                   <div
+                    className="text-[13px] leading-relaxed"
                     style={{
-                      maxWidth: '78%',
-                      padding: '11px 15px',
-                      fontSize: 13,
-                      lineHeight: 1.6,
-                      borderRadius: m.role === 'user' ? '18px 18px 4px 18px' : '4px 18px 18px 18px',
+                      maxWidth: '80%',
+                      padding: '10px 14px',
+                      borderRadius: m.role === 'user' ? '14px 14px 4px 14px' : '4px 14px 14px 14px',
                       background: m.role === 'user' ? 'var(--accent)' : 'var(--surface-tint)',
                       border: m.role === 'penny' ? '1px solid var(--border)' : 'none',
                       color: m.role === 'user' ? 'var(--on-accent)' : 'var(--secondary)',
-                      boxShadow: m.role === 'user' ? '0 4px 14px var(--accent-glow)' : 'none',
                     }}
                   >
                     {m.text}
@@ -1335,45 +650,36 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
                 </motion.div>
               ))}
               {pennyTyping && (
-                <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+                <div className="flex gap-2 items-end">
                   <div
+                    className="flex items-center justify-center text-[11px] font-semibold shrink-0"
                     style={{
-                      width: 28,
-                      height: 28,
+                      width: 26,
+                      height: 26,
                       borderRadius: '50%',
-                      background: 'linear-gradient(135deg, var(--accent), var(--secondary-accent))',
+                      background: 'var(--accent)',
                       color: 'var(--on-accent)',
-                      fontSize: 11,
-                      fontWeight: 700,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      flexShrink: 0,
                     }}
                   >
                     P
                   </div>
                   <div
+                    className="flex gap-1 items-center px-4 py-3 border border-border"
                     style={{
-                      padding: '12px 16px',
-                      borderRadius: '4px 18px 18px 18px',
+                      borderRadius: '4px 14px 14px 14px',
                       background: 'var(--surface-tint)',
-                      border: '1px solid var(--border)',
-                      display: 'flex',
-                      gap: 4,
-                      alignItems: 'center',
                     }}
                   >
                     {[0, 1, 2].map((d) => (
                       <motion.div
                         key={d}
                         style={{
-                          width: 7,
-                          height: 7,
+                          width: 6,
+                          height: 6,
                           borderRadius: '50%',
                           background: 'var(--secondary)',
                         }}
-                        animate={{ y: [0, -5, 0], opacity: [0.35, 1, 0.35] }}
+                        animate={{ y: [0, -4, 0], opacity: [0.35, 1, 0.35] }}
                         transition={{
                           duration: 1.2,
                           repeat: Infinity,
@@ -1388,320 +694,110 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
             </div>
 
             <div
-              style={{
-                padding: '12px 16px',
-                borderTop: '1px solid var(--border)',
-                display: 'flex',
-                gap: 8,
-                background: 'var(--surface-tint)',
-              }}
+              className="flex gap-2 p-3 border-t border-border"
+              style={{ background: 'var(--surface-tint)' }}
             >
               <div
-                style={{
-                  flex: 1,
-                  padding: '9px 14px',
-                  borderRadius: 99,
-                  background: 'var(--card)',
-                  border: '1px solid var(--border)',
-                  fontSize: 13,
-                  color: 'var(--tertiary)',
-                }}
+                className="flex-1 px-3.5 py-2.5 text-[13px] text-tertiary bg-card border border-border"
+                style={{ borderRadius: 8 }}
               >
                 Ask Penny anything...
               </div>
               <div
+                className="flex items-center justify-center shrink-0"
                 style={{
                   width: 38,
                   height: 38,
-                  borderRadius: '50%',
-                  background: 'linear-gradient(135deg, var(--accent), var(--secondary-accent))',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                  boxShadow: '0 4px 12px var(--accent-glow)',
+                  borderRadius: 8,
+                  background: 'var(--accent)',
+                  color: 'var(--on-accent)',
                 }}
               >
-                <Send size={15} strokeWidth={2} color="var(--on-accent)" />
+                <Send size={15} strokeWidth={1.8} />
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ── TESTIMONIALS ── */}
-      <section
-        id="testimonials"
-        style={{
-          padding: '100px 48px',
-          background: 'var(--surface-tint)',
-          borderTop: '1px solid var(--border)',
-          borderBottom: '1px solid var(--border)',
-        }}
-      >
-        <div style={{ maxWidth: 1280, margin: '0 auto' }}>
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={FADE_UP}
-            style={{ textAlign: 'center', marginBottom: 60 }}
-          >
-            <p
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                letterSpacing: '0.1em',
-                textTransform: 'uppercase',
-                color: 'var(--accent-text)',
-                marginBottom: 14,
-              }}
-            >
-              Loved by professionals
-            </p>
-            <h2
-              style={{
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(28px,3.5vw,48px)',
-                fontWeight: 700,
-                letterSpacing: '-0.025em',
-                color: 'var(--foreground)',
-              }}
-            >
-              Real results, real people
-            </h2>
-          </motion.div>
+      {/* Testimonials */}
+      <section id="testimonials" className="px-6 md:px-12 py-20 md:py-28 border-y border-border">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="max-w-[620px] mb-12">
+            <h2 className={sectionHead}>Real results, real people</h2>
+          </div>
 
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
-            variants={STAGGER}
-            className="grid grid-cols-1 md:grid-cols-3 gap-5"
-          >
-            {[
-              {
-                initials: 'AK',
-                color: 'var(--accent)',
-                subtle: 'var(--accent-subtle)',
-                glow: 'var(--accent-glow)',
-                quote:
-                  "I've run P&Ls at Fortune 500 companies for 20 years. FinPath is the first tool that brings that rigour to personal finances. The scenario engine alone is worth it.",
-                name: 'Ananya Krishnan',
-                role: 'CFO, Bangalore-based SaaS',
-              },
-              {
-                initials: 'RV',
-                color: 'var(--secondary-accent)',
-                subtle: 'var(--secondary-accent-subtle)',
-                glow: 'var(--secondary-accent-glow)',
-                quote:
-                  'My CA told me I was saving too little. I set a target in FinPath and within 3 months went from 12% to 26% savings rate. The auto-allocation removed all mental load.',
-                name: 'Rahul Venkatesh',
-                role: 'VP Product, Mumbai',
-              },
-              {
-                initials: 'PS',
-                color: 'var(--tertiary-accent)',
-                subtle: 'var(--tertiary-accent-subtle)',
-                glow: 'var(--tertiary-accent-glow)',
-                quote:
-                  'Debt payoff felt like guesswork until FinPath showed Avalanche vs Snowball side by side. I chose Avalanche and will save ₹1.8L in interest.',
-                name: 'Priya Sharma',
-                role: 'Engineering Lead, Delhi',
-              },
-            ].map((c, i) => (
-              <motion.div
-                key={i}
-                variants={FADE_UP}
-                style={{
-                  padding: 28,
-                  borderRadius: 22,
-                  background: 'var(--card)',
-                  border: '1px solid var(--border)',
-                  backdropFilter: 'blur(24px)',
-                  WebkitBackdropFilter: 'blur(24px)',
-                  boxShadow: 'var(--shadow-sm)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  position: 'relative',
-                  overflow: 'hidden',
-                }}
-              >
-                <div
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {TESTIMONIALS.map((c) => (
+              <figure key={c.name} className="flex flex-col pt-6 border-t border-border">
+                <MessageCircle size={18} strokeWidth={1.5} className="text-tertiary mb-4" />
+                <blockquote
+                  className="font-display text-foreground flex-1"
                   style={{
-                    position: 'absolute',
-                    top: -20,
-                    left: -20,
-                    width: 100,
-                    height: 100,
-                    borderRadius: '50%',
-                    background: c.color,
-                    opacity: 0.07,
-                    filter: 'blur(30px)',
-                    pointerEvents: 'none',
-                  }}
-                />
-                <MessageCircle
-                  size={20}
-                  strokeWidth={1.5}
-                  color={c.color}
-                  style={{ opacity: 0.4, marginBottom: 14 }}
-                />
-                <p
-                  style={{
-                    fontSize: 14,
-                    color: 'var(--secondary)',
-                    lineHeight: 1.7,
-                    flex: 1,
-                    marginBottom: 20,
+                    fontSize: 19,
+                    lineHeight: 1.5,
+                    fontWeight: 400,
+                    letterSpacing: '-0.005em',
                   }}
                 >
                   {c.quote}
-                </p>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 12,
-                    paddingTop: 16,
-                    borderTop: '1px solid var(--border)',
-                  }}
-                >
+                </blockquote>
+                <figcaption className="flex items-center gap-3 mt-6">
                   <div
+                    className="flex items-center justify-center text-xs font-semibold text-secondary border border-border"
                     style={{
-                      width: 40,
-                      height: 40,
+                      width: 38,
+                      height: 38,
                       borderRadius: '50%',
-                      background: c.subtle,
-                      border: `1px solid ${c.glow}`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: 13,
-                      fontWeight: 700,
-                      color: c.color,
-                      flexShrink: 0,
+                      background: 'var(--surface-tint)',
                     }}
                   >
                     {c.initials}
                   </div>
                   <div>
-                    <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--foreground)' }}>
-                      {c.name}
-                    </p>
-                    <p style={{ fontSize: 11, color: 'var(--tertiary)' }}>{c.role}</p>
+                    <p className="text-sm font-semibold text-foreground">{c.name}</p>
+                    <p className="text-xs text-tertiary">{c.role}</p>
                   </div>
-                </div>
-              </motion.div>
+                </figcaption>
+              </figure>
             ))}
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* ── CTA ── */}
-      <section
-        style={{
-          padding: '120px 48px',
-          textAlign: 'center',
-          position: 'relative',
-          overflow: 'hidden',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%,-50%)',
-            width: 500,
-            height: 500,
-            borderRadius: '50%',
-            background: 'var(--accent)',
-            opacity: 0.06,
-            filter: 'blur(80px)',
-            pointerEvents: 'none',
-          }}
-        />
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-          variants={FADE_UP}
-          style={{ position: 'relative', zIndex: 1, maxWidth: 640, margin: '0 auto' }}
-        >
-          <p
-            style={{
-              fontSize: 12,
-              fontWeight: 700,
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: 'var(--accent-text)',
-              marginBottom: 16,
-            }}
-          >
-            Start today
-          </p>
+      {/* CTA */}
+      <section className="px-6 md:px-12 py-24 md:py-32 text-center">
+        <div className="max-w-[680px] mx-auto">
           <h2
+            className="font-display text-foreground"
             style={{
-              fontFamily: 'var(--font-display)',
-              fontSize: 'clamp(32px,4vw,56px)',
-              fontWeight: 700,
-              letterSpacing: '-0.03em',
-              color: 'var(--foreground)',
-              marginBottom: 16,
-              lineHeight: 1.05,
+              fontSize: 'clamp(34px, 4.4vw, 60px)',
+              fontWeight: 500,
+              letterSpacing: '-0.022em',
+              lineHeight: 1.02,
+              marginBottom: 18,
             }}
           >
             Where does your next rupee go?
           </h2>
-          <p
-            style={{ fontSize: 17, color: 'var(--secondary)', marginBottom: 40, lineHeight: 1.65 }}
-          >
+          <p className="text-[17px] leading-relaxed text-secondary mb-9">
             Join thousands of Indian professionals who&apos;ve stopped guessing and started knowing.
           </p>
-          <button
-            onClick={() => navigate('/auth')}
-            style={{
-              ...gradBtn,
-              padding: '16px 40px',
-              fontSize: 16,
-              fontWeight: 700,
-              boxShadow: '0 8px 32px var(--accent-glow)',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 14px 44px var(--accent-glow)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = '';
-              e.currentTarget.style.boxShadow = '0 8px 32px var(--accent-glow)';
-            }}
-          >
-            Start My Free Journey <ArrowRight size={18} strokeWidth={2.5} />
+          <button onClick={() => navigate('/auth')} className="btn-primary h-12 px-8 text-base">
+            Start My Free Journey
           </button>
-          <p style={{ fontSize: 12, color: 'var(--tertiary)', marginTop: 14 }}>
+          <p className="text-xs text-tertiary mt-4">
             Free forever · No bank connections required · 2-min setup
           </p>
-        </motion.div>
+        </div>
       </section>
 
-      {/* ── FOOTER ── */}
-      <footer
-        className="flex items-center justify-between flex-wrap gap-3"
-        style={{ borderTop: '1px solid var(--border)', padding: '28px 48px' }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <FinPathLogo size={22} showWordmark wordmarkSize="13px" wordmarkGap={8} />
-          <span style={{ fontSize: 12, color: 'var(--tertiary)', marginLeft: 8 }}>
-            · Every rupee has a destination.
-          </span>
+      {/* Footer */}
+      <footer className="flex items-center justify-between flex-wrap gap-3 px-6 md:px-12 py-7 border-t border-border">
+        <div className="flex items-center gap-2">
+          <FinPathLogo size={22} showWordmark wordmarkSize="14px" wordmarkGap={8} />
         </div>
-        <p style={{ fontSize: 12, color: 'var(--tertiary)' }}>
+        <p className="text-xs text-tertiary">
           © {new Date().getFullYear()} FinPath. Built for Indian professionals.
         </p>
       </footer>

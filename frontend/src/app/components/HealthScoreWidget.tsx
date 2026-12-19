@@ -185,10 +185,7 @@ export default function HealthScoreWidget({ variant }: Props) {
           >
             <Sparkles size={14} />
           </div>
-          <div
-            className="text-xs font-semibold uppercase tracking-wider"
-            style={{ color: 'var(--penny-accent)' }}
-          >
+          <div className="text-xs font-semibold " style={{ color: 'var(--penny-accent)' }}>
             {variant === 'compact' ? "Penny's top action" : "Penny's top actions"}
           </div>
         </div>

@@ -1,6 +1,6 @@
-import PdfPage from "./PdfPage";
-import type { ThemeTokens } from "@/lib/theme-tokens";
-import type { HealthScore } from "@/lib/types";
+import PdfPage from './PdfPage';
+import type { ThemeTokens } from '@/lib/theme-tokens';
+import type { HealthScore } from '@/lib/types';
 
 export interface PdfHealthScorePageProps {
   healthScore: HealthScore | null;
@@ -22,25 +22,19 @@ function statusFor(
 ): { label: string; color: string; bg: string } {
   const pct = (score / max) * 100;
   if (pct >= 72) {
-    return { label: "Strong", color: tokens.greenText, bg: tokens.greenSubtle };
+    return { label: 'Strong', color: tokens.greenText, bg: tokens.greenSubtle };
   }
   if (pct >= 48) {
     return {
-      label: "Steady",
+      label: 'Steady',
       color: tokens.accentText,
       bg: tokens.surfaceTint,
     };
   }
-  return { label: "Improve", color: tokens.amberText, bg: tokens.surfaceTint };
+  return { label: 'Improve', color: tokens.amberText, bg: tokens.surfaceTint };
 }
 
-function Donut({
-  score,
-  tokens,
-}: {
-  score: number;
-  tokens: ThemeTokens;
-}) {
+function Donut({ score, tokens }: { score: number; tokens: ThemeTokens }) {
   const size = 192;
   const stroke = 18;
   const r = (size - stroke) / 2;
@@ -79,7 +73,8 @@ function Donut({
           fontSize: 52,
           fontWeight: 700,
           fill: tokens.cardFg,
-          fontVariantNumeric: "slashed-zero tabular-nums" as React.CSSProperties["fontVariantNumeric"],
+          fontVariantNumeric:
+            'slashed-zero tabular-nums' as React.CSSProperties['fontVariantNumeric'],
         }}
       >
         {score}
@@ -93,7 +88,7 @@ function Donut({
           fontFamily: tokens.fontBody,
           fontSize: 12,
           fontWeight: 600,
-          letterSpacing: "0.18em",
+          letterSpacing: '0.18em',
           fill: tokens.tertiary,
         }}
       >
@@ -110,30 +105,28 @@ export default function PdfHealthScorePage({
 }: PdfHealthScorePageProps) {
   const subscores: SubScore[] = [
     {
-      label: "Savings Rate",
+      label: 'Savings Rate',
       score: healthScore?.savingsRate ?? 0,
       max: 25,
-      description:
-        "Income left over after expenses, as a share of total income.",
+      description: 'Income left over after expenses, as a share of total income.',
     },
     {
-      label: "Debt Load",
+      label: 'Debt Load',
       score: healthScore?.debtLoad ?? 0,
       max: 25,
-      description: "Share of income going to debt servicing each month.",
+      description: 'Share of income going to debt servicing each month.',
     },
     {
-      label: "Emergency Fund",
+      label: 'Emergency Fund',
       score: healthScore?.emergencyFund ?? 0,
       max: 25,
-      description:
-        "How many months of essential expenses your liquid savings cover.",
+      description: 'How many months of essential expenses your liquid savings cover.',
     },
     {
-      label: "Income Stability",
+      label: 'Income Stability',
       score: healthScore?.incomeStability ?? 0,
       max: 25,
-      description: "How diversified your income sources are.",
+      description: 'How diversified your income sources are.',
     },
   ];
 
@@ -153,8 +146,7 @@ export default function PdfHealthScorePage({
             fontFamily: tokens.fontBody,
             fontSize: 12,
             fontWeight: 600,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
+            letterSpacing: '0.18em',
             color: tokens.tertiary,
           }}
         >
@@ -162,12 +154,12 @@ export default function PdfHealthScorePage({
         </p>
         <h2
           style={{
-            margin: "6px 0 0",
+            margin: '6px 0 0',
             fontFamily: tokens.fontDisplay,
             fontSize: 36,
             fontWeight: 700,
             color: tokens.cardFg,
-            letterSpacing: "-0.02em",
+            letterSpacing: '-0.02em',
           }}
         >
           How you&rsquo;re doing across four dimensions
@@ -176,14 +168,14 @@ export default function PdfHealthScorePage({
 
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "240px 1fr",
+          display: 'grid',
+          gridTemplateColumns: '240px 1fr',
           gap: 28,
-          alignItems: "center",
+          alignItems: 'center',
           marginBottom: 22,
         }}
       >
-        <div style={{ display: "flex", justifyContent: "center" }}>
+        <div style={{ display: 'flex', justifyContent: 'center' }}>
           <Donut score={healthScore?.overall ?? 0} tokens={tokens} />
         </div>
         <div>
@@ -200,25 +192,24 @@ export default function PdfHealthScorePage({
           </p>
           <p
             style={{
-              margin: "8px 0 0",
+              margin: '8px 0 0',
               fontFamily: tokens.fontBody,
               fontSize: 14,
               lineHeight: 1.6,
               color: tokens.secondary,
             }}
           >
-            Calculated from your savings rate, debt load, emergency fund, and
-            income stability. Each dimension is scored out of 25; together they
-            roll up to a 0&ndash;100 health score updated whenever your plan
-            changes.
+            Calculated from your savings rate, debt load, emergency fund, and income stability. Each
+            dimension is scored out of 25; together they roll up to a 0&ndash;100 health score
+            updated whenever your plan changes.
           </p>
         </div>
       </div>
 
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
           gap: 14,
           marginBottom: 22,
         }}
@@ -232,15 +223,15 @@ export default function PdfHealthScorePage({
               style={{
                 border: `1px solid ${tokens.border}`,
                 borderRadius: 16,
-                padding: "14px 16px",
+                padding: '14px 16px',
                 backgroundColor: tokens.card,
               }}
             >
               <div
                 style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   marginBottom: 8,
                 }}
               >
@@ -260,11 +251,10 @@ export default function PdfHealthScorePage({
                     fontFamily: tokens.fontBody,
                     fontSize: 10,
                     fontWeight: 700,
-                    letterSpacing: "0.14em",
-                    textTransform: "uppercase",
+                    letterSpacing: '0.14em',
                     color: status.color,
                     backgroundColor: status.bg,
-                    padding: "3px 8px",
+                    padding: '3px 8px',
                     borderRadius: 999,
                   }}
                 >
@@ -278,7 +268,7 @@ export default function PdfHealthScorePage({
                   fontSize: 22,
                   fontWeight: 700,
                   color: tokens.cardFg,
-                  fontVariantNumeric: "slashed-zero tabular-nums",
+                  fontVariantNumeric: 'slashed-zero tabular-nums',
                 }}
               >
                 {s.score}
@@ -299,20 +289,20 @@ export default function PdfHealthScorePage({
                   height: 6,
                   borderRadius: 3,
                   backgroundColor: tokens.surfaceHover,
-                  overflow: "hidden",
+                  overflow: 'hidden',
                 }}
               >
                 <div
                   style={{
                     width: `${pct}%`,
-                    height: "100%",
+                    height: '100%',
                     backgroundColor: status.color,
                   }}
                 />
               </div>
               <p
                 style={{
-                  margin: "10px 0 0",
+                  margin: '10px 0 0',
                   fontFamily: tokens.fontBody,
                   fontSize: 11,
                   color: tokens.tertiary,
@@ -330,11 +320,11 @@ export default function PdfHealthScorePage({
         style={{
           border: `1px solid ${tokens.border}`,
           borderRadius: 16,
-          padding: "16px 18px",
+          padding: '16px 18px',
           backgroundColor: tokens.surfaceTint,
           flex: 1,
-          display: "flex",
-          flexDirection: "column",
+          display: 'flex',
+          flexDirection: 'column',
           gap: 10,
         }}
       >
@@ -344,8 +334,7 @@ export default function PdfHealthScorePage({
             fontFamily: tokens.fontBody,
             fontSize: 11,
             fontWeight: 700,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
+            letterSpacing: '0.18em',
             color: tokens.secondaryAccentText,
           }}
         >
@@ -353,18 +342,16 @@ export default function PdfHealthScorePage({
         </p>
         {(healthScore?.actions?.length
           ? healthScore.actions
-          : [
-              "Complete your plan to surface personalised actions.",
-            ]
+          : ['Complete your plan to surface personalised actions.']
         )
           .slice(0, 3)
           .map((action, i) => (
             <div
               key={i}
               style={{
-                display: "flex",
+                display: 'flex',
                 gap: 12,
-                alignItems: "flex-start",
+                alignItems: 'flex-start',
               }}
             >
               <div
@@ -374,9 +361,9 @@ export default function PdfHealthScorePage({
                   borderRadius: 999,
                   backgroundColor: tokens.accent,
                   color: tokens.onAccent,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   fontFamily: tokens.fontDisplay,
                   fontSize: 13,
                   fontWeight: 700,

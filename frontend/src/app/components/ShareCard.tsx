@@ -1,7 +1,7 @@
-import { forwardRef, useMemo } from "react";
-import { Trophy } from "lucide-react";
-import FinPathLogo from "./FinPathLogo";
-import { formatInr, formatInrCompact } from "@/lib/format";
+import { forwardRef, useMemo } from 'react';
+import { Trophy } from 'lucide-react';
+import FinPathLogo from './FinPathLogo';
+import { formatInr, formatInrCompact } from '@/lib/format';
 
 export interface ShareCardProps {
   goalName: string;
@@ -16,21 +16,19 @@ export interface ShareCardProps {
 const SIZE = 1200;
 
 function readVar(name: string, fallback: string): string {
-  if (typeof window === "undefined") return fallback;
-  const v = getComputedStyle(document.documentElement)
-    .getPropertyValue(name)
-    .trim();
+  if (typeof window === 'undefined') return fallback;
+  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return v || fallback;
 }
 
 function mix(hex: string, alpha: number): string {
-  const h = hex.replace("#", "");
+  const h = hex.replace('#', '');
   const full =
     h.length === 3
       ? h
-          .split("")
+          .split('')
           .map((c) => c + c)
-          .join("")
+          .join('')
       : h;
   const r = parseInt(full.slice(0, 2), 16);
   const g = parseInt(full.slice(2, 4), 16);
@@ -40,33 +38,24 @@ function mix(hex: string, alpha: number): string {
 }
 
 const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
-  {
-    goalName,
-    amountSaved,
-    timelineMonths,
-    monthlySaved,
-    netWorthToday,
-    completedCount,
-    dateLabel,
-  },
+  { goalName, amountSaved, timelineMonths, monthlySaved, netWorthToday, completedCount, dateLabel },
   ref,
 ) {
-  const heading =
-    completedCount > 1 ? `${completedCount} goals complete` : goalName;
+  const heading = completedCount > 1 ? `${completedCount} goals complete` : goalName;
 
   const t = useMemo(() => {
-    const accent = readVar("--accent", "#495bff");
-    const secondaryAccent = readVar("--secondary-accent", "#ac49ff");
-    const card = readVar("--card", "#ffffff");
-    const cardFg = readVar("--card-foreground", "#0f172a");
-    const secondary = readVar("--secondary", "#64748b");
-    const tertiary = readVar("--tertiary", "#94a3b8");
-    const border = readVar("--border", "#e2e8f0");
-    const accentText = readVar("--accent-text", accent);
-    const secondaryAccentText = readVar("--secondary-accent-text", secondaryAccent);
-    const onAccent = readVar("--on-secondary-accent", "#ffffff");
-    const fontDisplay = readVar("--font-display", "system-ui, sans-serif");
-    const fontBody = readVar("--font-body", "system-ui, sans-serif");
+    const accent = readVar('--accent', '#495bff');
+    const secondaryAccent = readVar('--secondary-accent', '#ac49ff');
+    const card = readVar('--card', '#ffffff');
+    const cardFg = readVar('--card-foreground', '#0f172a');
+    const secondary = readVar('--secondary', '#64748b');
+    const tertiary = readVar('--tertiary', '#94a3b8');
+    const border = readVar('--border', '#e2e8f0');
+    const accentText = readVar('--accent-text', accent);
+    const secondaryAccentText = readVar('--secondary-accent-text', secondaryAccent);
+    const onAccent = readVar('--on-secondary-accent', '#ffffff');
+    const fontDisplay = readVar('--font-display', 'system-ui, sans-serif');
+    const fontBody = readVar('--font-body', 'system-ui, sans-serif');
     return {
       accent,
       secondaryAccent,
@@ -92,7 +81,7 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
       ref={ref}
       aria-hidden="true"
       style={{
-        position: "fixed",
+        position: 'fixed',
         left: 0,
         top: 0,
         width: SIZE,
@@ -100,14 +89,14 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
         backgroundColor: t.card,
         color: t.cardFg,
         fontFamily: t.fontBody,
-        overflow: "hidden",
-        pointerEvents: "none",
+        overflow: 'hidden',
+        pointerEvents: 'none',
         zIndex: 9999,
       }}
     >
       <div
         style={{
-          position: "absolute",
+          position: 'absolute',
           inset: 0,
           backgroundColor: t.card,
           backgroundImage: `radial-gradient(circle at 18% 22%, ${t.accent35}, transparent 55%), radial-gradient(circle at 82% 78%, ${t.secondaryAccent30}, transparent 60%)`,
@@ -115,29 +104,28 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
       />
       <div
         style={{
-          position: "absolute",
+          position: 'absolute',
           inset: 64,
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
         }}
       >
         <div
           style={{
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "space-between",
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
           }}
         >
           <FinPathLogo size={64} showWordmark wordmarkSize="36px" wordmarkGap={14} />
-          <div style={{ textAlign: "right" }}>
+          <div style={{ textAlign: 'right' }}>
             <p
               style={{
                 fontFamily: t.fontBody,
                 fontSize: 18,
                 fontWeight: 600,
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
+                letterSpacing: '0.18em',
                 color: t.secondary,
                 margin: 0,
               }}
@@ -149,7 +137,7 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
                 fontFamily: t.fontDisplay,
                 fontSize: 22,
                 color: t.tertiary,
-                margin: "8px 0 0",
+                margin: '8px 0 0',
               }}
             >
               {dateLabel}
@@ -159,10 +147,10 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
 
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            textAlign: "center",
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            textAlign: 'center',
             gap: 24,
           }}
         >
@@ -170,12 +158,12 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
             style={{
               width: 140,
               height: 140,
-              borderRadius: "50%",
+              borderRadius: '50%',
               backgroundColor: t.accent,
               color: t.onAccent,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
               boxShadow: `0 0 96px ${t.accentGlow}`,
             }}
           >
@@ -187,8 +175,7 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
                 fontFamily: t.fontBody,
                 fontSize: 20,
                 fontWeight: 600,
-                letterSpacing: "0.22em",
-                textTransform: "uppercase",
+                letterSpacing: '0.22em',
                 color: t.secondaryAccentText,
                 margin: 0,
               }}
@@ -201,9 +188,9 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
                 fontSize: 76,
                 fontWeight: 700,
                 color: t.cardFg,
-                letterSpacing: "-0.02em",
+                letterSpacing: '-0.02em',
                 lineHeight: 1.05,
-                margin: "16px 0 0",
+                margin: '16px 0 0',
                 maxWidth: 980,
               }}
             >
@@ -213,17 +200,17 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
 
           <div
             style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(3, 1fr)",
+              display: 'grid',
+              gridTemplateColumns: 'repeat(3, 1fr)',
               gap: 20,
               width: 980,
               marginTop: 24,
             }}
           >
             {[
-              { label: "Amount Saved", value: formatInr(amountSaved) },
-              { label: "Timeline", value: `${timelineMonths} mo` },
-              { label: "Monthly Save", value: formatInr(monthlySaved) },
+              { label: 'Amount Saved', value: formatInr(amountSaved) },
+              { label: 'Timeline', value: `${timelineMonths} mo` },
+              { label: 'Monthly Save', value: formatInr(monthlySaved) },
             ].map((s) => (
               <div
                 key={s.label}
@@ -231,8 +218,8 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
                   backgroundColor: t.cardTint,
                   border: `1px solid ${t.border}`,
                   borderRadius: 24,
-                  padding: "24px 28px",
-                  textAlign: "center",
+                  padding: '24px 28px',
+                  textAlign: 'center',
                 }}
               >
                 <p
@@ -240,8 +227,7 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
                     fontFamily: t.fontBody,
                     fontSize: 16,
                     fontWeight: 600,
-                    letterSpacing: "0.18em",
-                    textTransform: "uppercase",
+                    letterSpacing: '0.18em',
                     color: t.secondary,
                     margin: 0,
                   }}
@@ -254,9 +240,9 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
                     fontSize: 40,
                     fontWeight: 700,
                     color: t.cardFg,
-                    letterSpacing: "-0.01em",
-                    margin: "10px 0 0",
-                    fontVariantNumeric: "slashed-zero",
+                    letterSpacing: '-0.01em',
+                    margin: '10px 0 0',
+                    fontVariantNumeric: 'slashed-zero',
                   }}
                 >
                   {s.value}
@@ -270,16 +256,16 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
               fontFamily: t.fontBody,
               fontSize: 22,
               color: t.secondary,
-              margin: "24px 0 0",
+              margin: '24px 0 0',
             }}
           >
-            Net worth today &middot;{" "}
+            Net worth today &middot;{' '}
             <span
               style={{
                 fontFamily: t.fontDisplay,
                 fontWeight: 600,
                 color: t.accentText,
-                fontVariantNumeric: "slashed-zero",
+                fontVariantNumeric: 'slashed-zero',
               }}
             >
               {formatInrCompact(netWorthToday)}
@@ -289,9 +275,9 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
 
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             borderTop: `1px solid ${t.border}`,
             paddingTop: 28,
           }}

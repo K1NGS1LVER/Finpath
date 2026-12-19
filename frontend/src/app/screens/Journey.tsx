@@ -460,7 +460,6 @@ export default function Journey({ onPennyClick }: { onPennyClick?: () => void })
                             translateX: '-50%',
                             translateY: '-50%',
                             border: '1.5px solid var(--accent)',
-                            boxShadow: '0 0 16px var(--accent-glow)',
                             background: 'transparent',
                           }}
                           initial={{ width: 0, height: 0, opacity: 0.9 }}

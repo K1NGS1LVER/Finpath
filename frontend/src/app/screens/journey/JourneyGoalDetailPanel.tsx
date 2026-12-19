@@ -323,7 +323,6 @@ export default function JourneyGoalDetailPanel({
                   style={{
                     fontSize: 'var(--text-2xs)',
                     color: 'var(--tertiary)',
-                    textTransform: 'uppercase',
                     letterSpacing: '0.08em',
                     marginBottom: 2,
                   }}
@@ -381,7 +380,6 @@ export default function JourneyGoalDetailPanel({
                     style={{
                       fontSize: 'var(--text-2xs)',
                       color: 'var(--tertiary)',
-                      textTransform: 'uppercase',
                       letterSpacing: '0.06em',
                       marginBottom: 4,
                     }}
@@ -409,7 +407,6 @@ export default function JourneyGoalDetailPanel({
                   style={{
                     fontSize: 'var(--text-2xs)',
                     color: 'var(--tertiary)',
-                    textTransform: 'uppercase',
                     letterSpacing: '0.08em',
                     marginBottom: 8,
                   }}
@@ -523,7 +520,6 @@ export default function JourneyGoalDetailPanel({
                   style={{
                     fontSize: 'var(--text-2xs)',
                     color: 'var(--tertiary)',
-                    textTransform: 'uppercase',
                     letterSpacing: '0.08em',
                     marginBottom: 4,
                   }}
@@ -557,7 +553,6 @@ export default function JourneyGoalDetailPanel({
                 style={{
                   fontSize: 'var(--text-2xs)',
                   color: 'var(--tertiary)',
-                  textTransform: 'uppercase',
                   letterSpacing: '0.08em',
                   marginBottom: 8,
                 }}
@@ -648,7 +643,6 @@ export default function JourneyGoalDetailPanel({
                   style={{
                     fontSize: 'var(--text-2xs)',
                     color: 'var(--accent-text)',
-                    textTransform: 'uppercase',
                     letterSpacing: '0.06em',
                     marginBottom: 4,
                   }}

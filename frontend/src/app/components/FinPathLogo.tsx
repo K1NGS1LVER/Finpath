@@ -22,7 +22,7 @@ export default function FinPathLogo({
         <defs>
           <linearGradient id={gradId} x1="0" y1="1" x2="1" y2="0">
             <stop offset="0%" style={{ stopColor: 'var(--accent)' }} />
-            <stop offset="100%" style={{ stopColor: 'var(--secondary-accent)' }} />
+            <stop offset="100%" style={{ stopColor: 'var(--accent)' }} />
           </linearGradient>
         </defs>
         <path d="M12 60 L38 30" stroke={`url(#${gradId})`} strokeWidth="11" strokeLinecap="round" />

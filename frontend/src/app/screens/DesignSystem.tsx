@@ -109,7 +109,7 @@ function SectionHeader({
       <div className="flex items-center gap-2" style={{ marginBottom: 'var(--space-1)' }}>
         <Icon size={16} className="icon-wireframe" />
         <span
-          className="uppercase tracking-wider"
+          className=""
           style={{
             fontSize: 'var(--text-2xs)',
             fontFamily: 'var(--font-body)',
@@ -192,7 +192,6 @@ export default function DesignSystem() {
               fontFamily: 'var(--font-body)',
               marginBottom: 'var(--space-2)',
               fontWeight: 'var(--font-weight-semibold)',
-              textTransform: 'uppercase',
               letterSpacing: '0.08em',
             }}
           >
@@ -247,7 +246,6 @@ export default function DesignSystem() {
               fontFamily: 'var(--font-body)',
               marginBottom: 'var(--space-2)',
               fontWeight: 'var(--font-weight-semibold)',
-              textTransform: 'uppercase',
               letterSpacing: '0.08em',
             }}
           >
@@ -304,7 +302,7 @@ export default function DesignSystem() {
                     lineHeight: 1.5,
                   }}
                 >
-                  Penny insight card with radial glow background and tinted border.
+                  Tinted accent card for Penny insights.
                 </p>
               </div>
             </div>
@@ -317,7 +315,6 @@ export default function DesignSystem() {
                   color: 'var(--tertiary)',
                   fontFamily: 'var(--font-body)',
                   fontWeight: 'var(--font-weight-semibold)',
-                  textTransform: 'uppercase',
                   letterSpacing: '0.08em',
                 }}
               >
@@ -510,7 +507,6 @@ export default function DesignSystem() {
                 fontFamily: 'var(--font-body)',
                 marginBottom: 'var(--space-2)',
                 fontWeight: 'var(--font-weight-semibold)',
-                textTransform: 'uppercase',
                 letterSpacing: '0.08em',
               }}
             >
@@ -563,7 +559,6 @@ export default function DesignSystem() {
                 fontFamily: 'var(--font-body)',
                 marginBottom: 'var(--space-2)',
                 fontWeight: 'var(--font-weight-semibold)',
-                textTransform: 'uppercase',
                 letterSpacing: '0.08em',
               }}
             >
@@ -625,7 +620,7 @@ export default function DesignSystem() {
                     height: 8,
                     width: Math.round((px / 64) * 100) + '%',
                     maxWidth: '100%',
-                    background: 'linear-gradient(90deg, var(--accent), var(--secondary-accent))',
+                    background: 'var(--accent)',
                     borderRadius: 'var(--radius-full)',
                     flexShrink: 0,
                     minWidth: px <= 4 ? 4 : undefined,

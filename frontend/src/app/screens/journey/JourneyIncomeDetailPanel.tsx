@@ -69,9 +69,7 @@ export default function JourneyIncomeDetailPanel({
         >
           <Wallet size={40} className="icon-wireframe" strokeWidth={1.5} />
         </div>
-        <div className="text-[13px] font-medium uppercase tracking-wider text-[var(--secondary)] mb-4">
-          Monthly Income
-        </div>
+        <div className="text-[13px] font-medium text-[var(--secondary)] mb-4">Monthly Income</div>
         <div
           className="text-4xl font-extrabold slashed-zero tracking-tight font-display-family"
           style={{ color: 'var(--accent)' }}

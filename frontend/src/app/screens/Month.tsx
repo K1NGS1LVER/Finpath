@@ -409,7 +409,6 @@ export default function Month() {
               fontSize: 'var(--text-2xs)',
               fontWeight: 'var(--font-weight-medium)',
               color: 'var(--tertiary)',
-              textTransform: 'uppercase',
               letterSpacing: 'var(--tracking-wider)',
               fontFamily: 'var(--font-body)',
             }}

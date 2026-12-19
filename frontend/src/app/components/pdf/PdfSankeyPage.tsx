@@ -1,9 +1,9 @@
-import { Sankey } from "recharts";
-import PdfPage from "./PdfPage";
-import { CustomNode, CustomLink } from "../SankeyFlow";
-import { formatInr, formatInrCompact } from "@/lib/format";
-import type { ThemeTokens } from "@/lib/theme-tokens";
-import type { SankeyData, CashflowKpis } from "@/lib/sankey-data";
+import { Sankey } from 'recharts';
+import PdfPage from './PdfPage';
+import { CustomNode, CustomLink } from '../SankeyFlow';
+import { formatInr, formatInrCompact } from '@/lib/format';
+import type { ThemeTokens } from '@/lib/theme-tokens';
+import type { SankeyData, CashflowKpis } from '@/lib/sankey-data';
 
 export interface PdfSankeyPageProps {
   sankey: SankeyData;
@@ -22,8 +22,8 @@ export default function PdfSankeyPage({
 }: PdfSankeyPageProps) {
   const palette = {
     blue: tokens.accent,
-    "blue-mid": tokens.accent,
-    "blue-soft": tokens.tertiaryAccent,
+    'blue-mid': tokens.accent,
+    'blue-soft': tokens.tertiaryAccent,
     lime: tokens.tertiaryAccent,
     red: tokens.red,
     amber: tokens.amber,
@@ -34,19 +34,19 @@ export default function PdfSankeyPage({
 
   const flowItems = [
     {
-      label: "Essential Expenses",
+      label: 'Essential Expenses',
       pct: kpis.expensePct,
       amount: kpis.totalExpensesDeduped,
       color: tokens.amberText,
     },
     {
-      label: "Debt & Savings",
+      label: 'Debt & Savings',
       pct: kpis.debtAndSavingsPct,
       amount: kpis.debtAndSavings,
       color: tokens.redText,
     },
     {
-      label: "Disposable",
+      label: 'Disposable',
       pct: kpis.disposablePct,
       amount: kpis.disposable,
       color: tokens.greenText,
@@ -54,9 +54,9 @@ export default function PdfSankeyPage({
   ];
 
   const snapshot = [
-    { label: "Income", value: formatInr(kpis.totalIncome) },
-    { label: "Outflow", value: formatInr(kpis.totalExpensesDeduped + kpis.debtAndSavings) },
-    { label: "Free Cash", value: formatInr(kpis.disposable) },
+    { label: 'Income', value: formatInr(kpis.totalIncome) },
+    { label: 'Outflow', value: formatInr(kpis.totalExpensesDeduped + kpis.debtAndSavings) },
+    { label: 'Free Cash', value: formatInr(kpis.disposable) },
   ];
 
   const SANKEY_WIDTH = 670;
@@ -78,8 +78,7 @@ export default function PdfSankeyPage({
             fontFamily: tokens.fontBody,
             fontSize: 12,
             fontWeight: 600,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
+            letterSpacing: '0.18em',
             color: tokens.tertiary,
           }}
         >
@@ -87,12 +86,12 @@ export default function PdfSankeyPage({
         </p>
         <h2
           style={{
-            margin: "6px 0 0",
+            margin: '6px 0 0',
             fontFamily: tokens.fontDisplay,
             fontSize: 32,
             fontWeight: 700,
             color: tokens.cardFg,
-            letterSpacing: "-0.02em",
+            letterSpacing: '-0.02em',
           }}
         >
           Where your money flows
@@ -101,8 +100,8 @@ export default function PdfSankeyPage({
 
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
           gap: 12,
           marginBottom: 16,
         }}
@@ -113,7 +112,7 @@ export default function PdfSankeyPage({
             style={{
               border: `1px solid ${tokens.border}`,
               borderRadius: 14,
-              padding: "12px 14px",
+              padding: '12px 14px',
             }}
           >
             <p
@@ -122,8 +121,7 @@ export default function PdfSankeyPage({
                 fontFamily: tokens.fontBody,
                 fontSize: 10,
                 fontWeight: 700,
-                letterSpacing: "0.18em",
-                textTransform: "uppercase",
+                letterSpacing: '0.18em',
                 color: tokens.tertiary,
               }}
             >
@@ -131,12 +129,12 @@ export default function PdfSankeyPage({
             </p>
             <p
               style={{
-                margin: "6px 0 0",
+                margin: '6px 0 0',
                 fontFamily: tokens.fontDisplay,
                 fontSize: 22,
                 fontWeight: 700,
                 color: tokens.cardFg,
-                fontVariantNumeric: "slashed-zero tabular-nums",
+                fontVariantNumeric: 'slashed-zero tabular-nums',
               }}
             >
               {s.value}
@@ -150,12 +148,12 @@ export default function PdfSankeyPage({
           flex: 1,
           border: `1px solid ${tokens.border}`,
           borderRadius: 16,
-          padding: "10px 8px 14px",
+          padding: '10px 8px 14px',
           backgroundColor: tokens.card,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
           minHeight: 0,
         }}
       >
@@ -187,8 +185,8 @@ export default function PdfSankeyPage({
       <div
         style={{
           marginTop: 14,
-          display: "grid",
-          gridTemplateColumns: "repeat(3, 1fr)",
+          display: 'grid',
+          gridTemplateColumns: 'repeat(3, 1fr)',
           gap: 12,
         }}
       >
@@ -198,15 +196,15 @@ export default function PdfSankeyPage({
             style={{
               border: `1px solid ${tokens.border}`,
               borderRadius: 14,
-              padding: "12px 14px",
+              padding: '12px 14px',
               backgroundColor: tokens.surfaceTint,
             }}
           >
             <div
               style={{
-                display: "flex",
-                alignItems: "baseline",
-                justifyContent: "space-between",
+                display: 'flex',
+                alignItems: 'baseline',
+                justifyContent: 'space-between',
               }}
             >
               <p
@@ -215,8 +213,7 @@ export default function PdfSankeyPage({
                   fontFamily: tokens.fontBody,
                   fontSize: 11,
                   fontWeight: 700,
-                  letterSpacing: "0.16em",
-                  textTransform: "uppercase",
+                  letterSpacing: '0.16em',
                   color: tokens.tertiary,
                 }}
               >
@@ -229,7 +226,7 @@ export default function PdfSankeyPage({
                   fontSize: 18,
                   fontWeight: 700,
                   color: f.color,
-                  fontVariantNumeric: "slashed-zero tabular-nums",
+                  fontVariantNumeric: 'slashed-zero tabular-nums',
                 }}
               >
                 {f.pct}%
@@ -237,11 +234,11 @@ export default function PdfSankeyPage({
             </div>
             <p
               style={{
-                margin: "4px 0 0",
+                margin: '4px 0 0',
                 fontFamily: tokens.fontBody,
                 fontSize: 13,
                 color: tokens.secondary,
-                fontVariantNumeric: "slashed-zero",
+                fontVariantNumeric: 'slashed-zero',
               }}
             >
               {formatInrCompact(f.amount)} / month

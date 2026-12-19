@@ -378,10 +378,7 @@ export default function ScheduleConsultationModal({
                   padding: 'var(--space-1) var(--space-2)',
                   borderRadius: 'var(--radius-md)',
                   border: 'none',
-                  background:
-                    canSubmit || submitting
-                      ? 'linear-gradient(135deg, var(--accent), var(--secondary-accent))'
-                      : 'var(--surface-active)',
+                  background: canSubmit || submitting ? 'var(--accent)' : 'var(--surface-active)',
                   color: canSubmit || submitting ? 'var(--on-accent)' : 'var(--tertiary)',
                   fontFamily: 'var(--font-body)',
                   fontSize: 'var(--text-sm)',

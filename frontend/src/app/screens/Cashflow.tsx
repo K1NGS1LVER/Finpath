@@ -460,7 +460,6 @@ export default function Cashflow() {
                               fontSize: 'var(--text-2xs)',
                               color: 'var(--tertiary)',
                               fontWeight: 'var(--font-weight-semibold)',
-                              textTransform: 'uppercase',
                               letterSpacing: '0.04em',
                             }}
                           >
@@ -708,7 +707,6 @@ export default function Cashflow() {
                               borderRadius: 'var(--radius-xs)',
                               padding: '2px 6px',
                               marginBottom: 6,
-                              textTransform: 'uppercase',
                               letterSpacing: '0.04em',
                             }}
                           >
@@ -1183,7 +1181,6 @@ export default function Cashflow() {
                               color: 'var(--tertiary)',
                               fontWeight: 'var(--font-weight-semibold)',
                               marginBottom: 6,
-                              textTransform: 'uppercase',
                               letterSpacing: '0.04em',
                             }}
                           >

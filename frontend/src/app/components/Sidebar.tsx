@@ -312,7 +312,6 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
                             height: 20,
                             borderRadius: `0 var(--radius-xs) var(--radius-xs) 0`,
                             background: 'var(--accent)',
-                            boxShadow: '0 0 8px var(--accent-glow)',
                           }}
                         />
                       )}
@@ -440,18 +439,16 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
               fontWeight: 'var(--btn-font-weight)',
               fontSize: 'var(--btn-font-size)',
               boxShadow: 'none',
-              transition: 'transform 200ms ease, box-shadow 200ms ease',
+              transition: 'background-color 200ms ease',
               cursor: onboarded ? 'pointer' : 'not-allowed',
               opacity: onboarded ? 1 : 0.5,
             }}
             onMouseEnter={(e) => {
               if (!onboarded) return;
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 4px 12px var(--accent-glow)';
+              e.currentTarget.style.background = 'var(--surface-hover)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'none';
-              e.currentTarget.style.boxShadow = 'none';
+              e.currentTarget.style.background = 'transparent';
             }}
           >
             <FileDown size={16} className="icon-wireframe flex-shrink-0" />
@@ -486,22 +483,19 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
               gap: collapsed ? 0 : 'var(--space-1)',
               padding: `var(--space-1) var(--space-2)`,
               borderRadius: 'var(--radius-full)',
-              background: 'linear-gradient(135deg, var(--accent), var(--secondary-accent))',
+              background: 'var(--accent)',
               color: 'var(--on-accent)',
               fontWeight: 'var(--font-weight-semibold)',
               fontSize: 'var(--text-sm)',
-              boxShadow: '0 4px 12px var(--accent-glow)',
-              transition: 'transform 200ms ease, box-shadow 200ms ease',
+              transition: 'background-color 200ms ease',
               border: 'none',
               cursor: 'pointer',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.transform = 'translateY(-1px)';
-              e.currentTarget.style.boxShadow = '0 6px 16px var(--accent-glow)';
+              e.currentTarget.style.background = 'var(--accent-hover)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.transform = 'none';
-              e.currentTarget.style.boxShadow = '0 4px 12px var(--accent-glow)';
+              e.currentTarget.style.background = 'var(--accent)';
             }}
           >
             <Sparkles size={16} className="flex-shrink-0" />

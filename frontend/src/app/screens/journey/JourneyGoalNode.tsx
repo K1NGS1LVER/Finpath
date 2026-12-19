@@ -191,7 +191,6 @@ function JourneyGoalNode({
                 style={{
                   fontSize: 'var(--text-2xs)',
                   letterSpacing: '0.04em',
-                  textTransform: 'uppercase',
                 }}
               >
                 Priority P{goal.priority}

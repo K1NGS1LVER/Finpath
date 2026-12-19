@@ -199,7 +199,6 @@ export function FeatDebt() {
               style={{
                 fontSize: 9,
                 color: 'var(--tertiary)',
-                textTransform: 'uppercase',
                 letterSpacing: '0.06em',
                 marginBottom: 2,
               }}
@@ -222,7 +221,6 @@ export function FeatDebt() {
               style={{
                 fontSize: 9,
                 color: 'var(--tertiary)',
-                textTransform: 'uppercase',
                 letterSpacing: '0.06em',
                 marginBottom: 2,
               }}
@@ -267,7 +265,6 @@ export function FeatDebt() {
               style={{
                 fontSize: 9,
                 color: 'var(--tertiary)',
-                textTransform: 'uppercase',
                 letterSpacing: '0.06em',
                 marginBottom: 2,
               }}
@@ -290,7 +287,6 @@ export function FeatDebt() {
               style={{
                 fontSize: 9,
                 color: 'var(--tertiary)',
-                textTransform: 'uppercase',
                 letterSpacing: '0.06em',
                 marginBottom: 2,
               }}
@@ -332,7 +328,7 @@ export function FeatPenny() {
             width: 28,
             height: 28,
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--accent), var(--secondary-accent))',
+            background: 'var(--accent)',
             color: 'var(--on-accent)',
             fontSize: 11,
             fontWeight: 700,
@@ -379,7 +375,7 @@ export function FeatPenny() {
             width: 34,
             height: 34,
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--accent), var(--secondary-accent))',
+            background: 'var(--accent)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

@@ -190,7 +190,7 @@ export default function Onboarding({ isDark, setIsDark }: OnboardingProps) {
             style={{ animation: 'summaryIn 0.4s ease forwards' }}
           >
             <p
-              className="font-semibold uppercase tracking-wider mb-3"
+              className="font-semibold mb-3"
               style={{ fontSize: 'var(--text-2xs)', color: 'var(--secondary)' }}
             >
               Live Summary
@@ -448,8 +448,8 @@ export default function Onboarding({ isDark, setIsDark }: OnboardingProps) {
         input::placeholder { color: var(--secondary); opacity: 0.5; }
         select option { background-color: var(--card); color: var(--card-foreground); }
         .goal-option { transition: all 0.3s ease; }
-        .goal-option:hover { box-shadow: 0 0 30px var(--accent-glow); transform: translateY(-2px); }
-        .goal-option.selected { box-shadow: 0 0 40px var(--accent-glow); border-color: var(--accent); background: linear-gradient(135deg, var(--card) 0%, var(--accent-glow) 100%); }
+        .goal-option:hover { border-color: var(--accent-border-subtle); }
+        .goal-option.selected { border-color: var(--accent); background: var(--accent-subtle); }
       `}</style>
     </div>
   );

@@ -143,7 +143,6 @@ function VerdictBadge({ verdict }: { verdict: AffordabilityResult['verdict'] }) 
         style={{
           fontSize: 'var(--text-xs)',
           fontWeight: 'var(--font-weight-semibold)',
-          textTransform: 'uppercase',
           letterSpacing: 'var(--tracking-widest-sm)',
           color: cfg.color,
         }}

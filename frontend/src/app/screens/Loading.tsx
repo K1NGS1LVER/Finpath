@@ -194,7 +194,6 @@ export default function Loading() {
                   fontWeight: 'var(--font-weight-semibold)',
                   color: 'var(--accent)',
                   letterSpacing: '0.04em',
-                  textTransform: 'uppercase',
                   marginBottom: '4px',
                 }}
               >

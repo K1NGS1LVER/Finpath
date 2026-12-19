@@ -145,9 +145,7 @@ export default function Celebrate() {
           className="text-3xl md:text-5xl font-bold mb-3"
           style={{
             fontFamily: 'var(--font-display)',
-            background: 'linear-gradient(135deg, var(--accent), var(--accent))',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
+            color: 'var(--foreground)',
           }}
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -212,7 +210,7 @@ export default function Celebrate() {
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <div className="text-xs font-semibold tracking-wider text-[var(--secondary-accent-text)] uppercase mb-1">
+                      <div className="text-xs font-semibold text-[var(--secondary-accent-text)] mb-1">
                         Goal Complete
                       </div>
                       <h3
@@ -351,8 +349,7 @@ export default function Celebrate() {
               className="h-full rounded-full"
               style={{
                 width: '100%',
-                background:
-                  'linear-gradient(90deg, var(--accent), var(--accent) 60%, var(--accent) 100%)',
+                background: 'var(--accent)',
                 transition: 'width 2s ease',
               }}
             />

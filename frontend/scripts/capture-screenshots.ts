@@ -86,28 +86,33 @@ async function main() {
     console.log('[screenshots] dev server up, launching browser...');
 
     const browser = await chromium.launch();
-    const page = await browser.newPage({
-      viewport: { width: 1280, height: 800 },
-      deviceScaleFactor: 2,
-    });
 
     for (const shot of SHOTS) {
+      // Fresh page + explicit color scheme keeps each shot's theme isolated
+      // (the app reads prefers-color-scheme when localStorage is empty).
+      const page = await browser.newPage({
+        viewport: { width: 1280, height: 800 },
+        deviceScaleFactor: 2,
+        colorScheme: shot.dark ? 'dark' : 'light',
+      });
+      if (shot.path !== '/') {
+        // Seed the demo profile so authenticated app routes render.
+        await page.goto(`${BASE_URL}/?demo=1`, { waitUntil: 'networkidle' });
+      }
       await page.goto(`${BASE_URL}${shot.path}`, { waitUntil: 'networkidle' });
 
       if (shot.waitForText) {
         await page.getByText(shot.waitForText).first().waitFor({ timeout: 10_000 });
       }
-      if (shot.dark) {
-        await page.getByRole('button', { name: 'Toggle Theme' }).click();
-        await page.waitForTimeout(500); // let the theme-transition CSS settle
-      }
 
+      await page.evaluate(() => document.fonts.ready);
       // Small settle window for entrance animations to finish so the
       // screenshot doesn't catch a mid-fade frame.
       await page.waitForTimeout(400);
 
       const outPath = resolve(OUT_DIR, shot.file);
       await page.screenshot({ path: outPath });
+      await page.close();
       console.log(`[screenshots] wrote ${shot.file}`);
     }
 

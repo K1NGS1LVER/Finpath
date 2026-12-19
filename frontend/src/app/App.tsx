@@ -330,10 +330,7 @@ function AppContent() {
           {activeDecision && (
             <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
               <div className="w-full max-w-xl rounded-2xl p-6 md:p-7 bg-card border border-border shadow-xl">
-                <div
-                  className="text-xs font-semibold tracking-wider uppercase mb-2"
-                  style={{ color: 'var(--accent)' }}
-                >
+                <div className="text-xs font-semibold mb-2" style={{ color: 'var(--accent)' }}>
                   Goal Completed
                 </div>
                 <h3 className="text-2xl font-bold mb-1 text-card-foreground font-display">

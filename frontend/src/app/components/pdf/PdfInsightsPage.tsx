@@ -1,7 +1,7 @@
-import PdfPage from "./PdfPage";
-import type { ThemeTokens } from "@/lib/theme-tokens";
-import type { AdvisorInsights } from "@/lib/insights";
-import { formatInrCompact } from "@/lib/format";
+import PdfPage from './PdfPage';
+import type { ThemeTokens } from '@/lib/theme-tokens';
+import type { AdvisorInsights } from '@/lib/insights';
+import { formatInrCompact } from '@/lib/format';
 
 export interface PdfInsightsPageProps {
   insights: AdvisorInsights;
@@ -21,8 +21,8 @@ function SectionHeading({
   return (
     <div
       style={{
-        display: "flex",
-        alignItems: "center",
+        display: 'flex',
+        alignItems: 'center',
         gap: 10,
         marginBottom: 8,
       }}
@@ -41,8 +41,7 @@ function SectionHeading({
           fontFamily: tokens.fontBody,
           fontSize: 11,
           fontWeight: 700,
-          letterSpacing: "0.2em",
-          textTransform: "uppercase",
+          letterSpacing: '0.2em',
           color: tokens.cardFg,
         }}
       >
@@ -52,17 +51,9 @@ function SectionHeading({
   );
 }
 
-function Bullet({
-  text,
-  tokens,
-  color,
-}: {
-  text: string;
-  tokens: ThemeTokens;
-  color: string;
-}) {
+function Bullet({ text, tokens, color }: { text: string; tokens: ThemeTokens; color: string }) {
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
       <span
         style={{
           width: 6,
@@ -88,11 +79,7 @@ function Bullet({
   );
 }
 
-export default function PdfInsightsPage({
-  insights,
-  dateLabel,
-  tokens,
-}: PdfInsightsPageProps) {
+export default function PdfInsightsPage({ insights, dateLabel, tokens }: PdfInsightsPageProps) {
   return (
     <PdfPage
       slot="insights"
@@ -109,8 +96,7 @@ export default function PdfInsightsPage({
             fontFamily: tokens.fontBody,
             fontSize: 12,
             fontWeight: 600,
-            letterSpacing: "0.18em",
-            textTransform: "uppercase",
+            letterSpacing: '0.18em',
             color: tokens.tertiary,
           }}
         >
@@ -118,12 +104,12 @@ export default function PdfInsightsPage({
         </p>
         <h2
           style={{
-            margin: "6px 0 0",
+            margin: '6px 0 0',
             fontFamily: tokens.fontDisplay,
             fontSize: 30,
             fontWeight: 700,
             color: tokens.cardFg,
-            letterSpacing: "-0.02em",
+            letterSpacing: '-0.02em',
           }}
         >
           A summary worth a conversation
@@ -134,12 +120,12 @@ export default function PdfInsightsPage({
         style={{
           border: `1px solid ${tokens.border}`,
           borderRadius: 16,
-          padding: "14px 18px",
+          padding: '14px 18px',
           marginBottom: 12,
         }}
       >
         <SectionHeading label="The Big Picture" tokens={tokens} accent={tokens.accent} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {insights.bigPicture.map((b, i) => (
             <Bullet key={i} text={b} tokens={tokens} color={tokens.accent} />
           ))}
@@ -148,8 +134,8 @@ export default function PdfInsightsPage({
 
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
           gap: 12,
           marginBottom: 12,
         }}
@@ -158,12 +144,12 @@ export default function PdfInsightsPage({
           style={{
             border: `1px solid ${tokens.border}`,
             borderRadius: 16,
-            padding: "14px 16px",
+            padding: '14px 16px',
             backgroundColor: tokens.surfaceTint,
           }}
         >
           <SectionHeading label="Strengths" tokens={tokens} accent={tokens.greenText} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {insights.strengths.map((s, i) => (
               <Bullet key={i} text={s} tokens={tokens} color={tokens.greenText} />
             ))}
@@ -173,12 +159,12 @@ export default function PdfInsightsPage({
           style={{
             border: `1px solid ${tokens.border}`,
             borderRadius: 16,
-            padding: "14px 16px",
+            padding: '14px 16px',
             backgroundColor: tokens.surfaceTint,
           }}
         >
           <SectionHeading label="Watch Areas" tokens={tokens} accent={tokens.amberText} />
-          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {insights.watchAreas.map((w, i) => (
               <Bullet key={i} text={w} tokens={tokens} color={tokens.amberText} />
             ))}
@@ -190,15 +176,15 @@ export default function PdfInsightsPage({
         style={{
           border: `1px solid ${tokens.border}`,
           borderRadius: 16,
-          padding: "14px 18px",
+          padding: '14px 18px',
           marginBottom: 12,
           backgroundColor: tokens.card,
         }}
       >
         <SectionHeading label="Action Items" tokens={tokens} accent={tokens.secondaryAccent} />
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {insights.actions.slice(0, 3).map((a, i) => (
-            <div key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
               <div
                 style={{
                   width: 22,
@@ -206,9 +192,9 @@ export default function PdfInsightsPage({
                   borderRadius: 999,
                   backgroundColor: tokens.secondaryAccent,
                   color: tokens.onAccent,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   fontFamily: tokens.fontDisplay,
                   fontSize: 12,
                   fontWeight: 700,
@@ -236,8 +222,8 @@ export default function PdfInsightsPage({
 
       <div
         style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
           gap: 12,
           flex: 1,
           minHeight: 0,
@@ -247,13 +233,17 @@ export default function PdfInsightsPage({
           style={{
             border: `1px solid ${tokens.border}`,
             borderRadius: 16,
-            padding: "12px 14px",
-            display: "flex",
-            flexDirection: "column",
+            padding: '12px 14px',
+            display: 'flex',
+            flexDirection: 'column',
             minHeight: 0,
           }}
         >
-          <SectionHeading label="Goals at a glance" tokens={tokens} accent={tokens.tertiaryAccent} />
+          <SectionHeading
+            label="Goals at a glance"
+            tokens={tokens}
+            accent={tokens.tertiaryAccent}
+          />
           {insights.goals.length === 0 ? (
             <p
               style={{
@@ -266,19 +256,19 @@ export default function PdfInsightsPage({
               No goals tracked yet.
             </p>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, overflow: "hidden" }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, overflow: 'hidden' }}>
               {insights.goals.slice(0, 6).map((g, i) => (
                 <div
                   key={i}
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
                     paddingBottom: 6,
                     borderBottom:
                       i < insights.goals.slice(0, 6).length - 1
                         ? `1px solid ${tokens.border}`
-                        : "none",
+                        : 'none',
                   }}
                 >
                   <div style={{ minWidth: 0, flex: 1 }}>
@@ -289,9 +279,9 @@ export default function PdfInsightsPage({
                         fontSize: 12,
                         fontWeight: 600,
                         color: tokens.cardFg,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {g.name}
@@ -304,7 +294,8 @@ export default function PdfInsightsPage({
                         color: tokens.tertiary,
                       }}
                     >
-                      {formatInrCompact(g.current)} / {formatInrCompact(g.target)} &middot; {g.timelineMonths}mo
+                      {formatInrCompact(g.current)} / {formatInrCompact(g.target)} &middot;{' '}
+                      {g.timelineMonths}mo
                     </p>
                   </div>
                   <span
@@ -312,12 +303,9 @@ export default function PdfInsightsPage({
                       fontFamily: tokens.fontDisplay,
                       fontSize: 14,
                       fontWeight: 700,
-                      color:
-                        g.status === "complete"
-                          ? tokens.greenText
-                          : tokens.accentText,
+                      color: g.status === 'complete' ? tokens.greenText : tokens.accentText,
                       marginLeft: 10,
-                      fontVariantNumeric: "tabular-nums",
+                      fontVariantNumeric: 'tabular-nums',
                     }}
                   >
                     {g.progressPct}%
@@ -327,11 +315,11 @@ export default function PdfInsightsPage({
               {insights.goals.length > 6 && (
                 <p
                   style={{
-                    margin: "4px 0 0",
+                    margin: '4px 0 0',
                     fontFamily: tokens.fontBody,
                     fontSize: 10,
                     color: tokens.tertiary,
-                    fontStyle: "italic",
+                    fontStyle: 'italic',
                   }}
                 >
                   +{insights.goals.length - 6} more
@@ -345,9 +333,9 @@ export default function PdfInsightsPage({
           style={{
             border: `1px solid ${tokens.border}`,
             borderRadius: 16,
-            padding: "12px 14px",
-            display: "flex",
-            flexDirection: "column",
+            padding: '12px 14px',
+            display: 'flex',
+            flexDirection: 'column',
             minHeight: 0,
           }}
         >
@@ -364,19 +352,19 @@ export default function PdfInsightsPage({
               No tracked debts. Liability-free.
             </p>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {insights.debts.slice(0, 6).map((d, i) => (
                 <div
                   key={i}
                   style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
                     paddingBottom: 6,
                     borderBottom:
                       i < insights.debts.slice(0, 6).length - 1
                         ? `1px solid ${tokens.border}`
-                        : "none",
+                        : 'none',
                   }}
                 >
                   <div style={{ minWidth: 0, flex: 1 }}>
@@ -387,9 +375,9 @@ export default function PdfInsightsPage({
                         fontSize: 12,
                         fontWeight: 600,
                         color: tokens.cardFg,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                       }}
                     >
                       {d.name}
@@ -402,7 +390,8 @@ export default function PdfInsightsPage({
                         color: tokens.tertiary,
                       }}
                     >
-                      {formatInrCompact(d.principal)} &middot; {d.interestRate}% APR &middot; {d.payoffEstimate}
+                      {formatInrCompact(d.principal)} &middot; {d.interestRate}% APR &middot;{' '}
+                      {d.payoffEstimate}
                     </p>
                   </div>
                 </div>
@@ -410,11 +399,11 @@ export default function PdfInsightsPage({
               {insights.debts.length > 6 && (
                 <p
                   style={{
-                    margin: "4px 0 0",
+                    margin: '4px 0 0',
                     fontFamily: tokens.fontBody,
                     fontSize: 10,
                     color: tokens.tertiary,
-                    fontStyle: "italic",
+                    fontStyle: 'italic',
                   }}
                 >
                   +{insights.debts.length - 6} more
@@ -427,12 +416,12 @@ export default function PdfInsightsPage({
 
       <p
         style={{
-          margin: "10px 0 0",
+          margin: '10px 0 0',
           fontFamily: tokens.fontBody,
           fontSize: 10,
           color: tokens.tertiary,
-          fontStyle: "italic",
-          textAlign: "center",
+          fontStyle: 'italic',
+          textAlign: 'center',
         }}
       >
         {insights.footnote}

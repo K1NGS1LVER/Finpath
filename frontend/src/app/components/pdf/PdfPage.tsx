@@ -59,7 +59,6 @@ export default function PdfPage({
             fontSize: 12,
             fontWeight: 600,
             letterSpacing: '0.18em',
-            textTransform: 'uppercase',
             color: tokens.tertiary,
           }}
         >

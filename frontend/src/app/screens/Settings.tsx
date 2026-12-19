@@ -318,7 +318,6 @@ export default function Settings() {
                 fontSize: 'var(--text-xs)',
                 color: 'var(--secondary)',
                 fontWeight: 'var(--font-weight-semibold)',
-                textTransform: 'uppercase',
                 letterSpacing: 'var(--tracking-widest-sm)',
               }}
             >

@@ -230,9 +230,7 @@ export default function ExpertReviewModal({ open, onClose }: ExpertReviewModalPr
                   padding: 'var(--space-1) var(--space-2)',
                   borderRadius: 'var(--radius-md)',
                   border: 'none',
-                  background: canSubmit
-                    ? 'linear-gradient(135deg, var(--accent), var(--secondary-accent))'
-                    : 'var(--surface-active)',
+                  background: canSubmit ? 'var(--accent)' : 'var(--surface-active)',
                   color: canSubmit ? 'var(--on-accent)' : 'var(--tertiary)',
                   fontFamily: 'var(--font-body)',
                   fontSize: 'var(--text-sm)',

@@ -119,7 +119,6 @@ export default function RecommendationCard({
               fontWeight: 'var(--font-weight-semibold)',
               letterSpacing: 'var(--tracking-widest-sm)',
               color: 'var(--secondary)',
-              textTransform: 'uppercase',
             }}
           >
             Observation
@@ -155,7 +154,6 @@ export default function RecommendationCard({
             fontWeight: 'var(--font-weight-semibold)',
             letterSpacing: 'var(--tracking-widest-sm)',
             color: 'var(--accent)',
-            textTransform: 'uppercase',
           }}
         >
           Action
@@ -207,7 +205,6 @@ export default function RecommendationCard({
               fontWeight: 'var(--font-weight-semibold)',
               letterSpacing: 'var(--tracking-widest-sm)',
               color: iconColor,
-              textTransform: 'uppercase',
             }}
           >
             Impact
