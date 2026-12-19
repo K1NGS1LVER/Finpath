@@ -322,14 +322,43 @@ function AppContent() {
                     </ErrorBoundary>
                   }
                 />
+                {import.meta.env.DEV && (
+                  <Route
+                    path="/design"
+                    element={
+                      <ErrorBoundary key={location.pathname} animate={false}>
+                        <PageTransition>
+                          <Suspense fallback={<RouteFallback />}>
+                            <DesignSystem />
+                          </Suspense>
+                        </PageTransition>
+                      </ErrorBoundary>
+                    }
+                  />
+                )}
                 <Route
-                  path="/design"
+                  path="*"
                   element={
                     <ErrorBoundary key={location.pathname} animate={false}>
                       <PageTransition>
-                        <Suspense fallback={<RouteFallback />}>
-                          <DesignSystem />
-                        </Suspense>
+                        <div className="min-h-[60vh] flex items-center justify-center px-6">
+                          <div className="max-w-md text-center">
+                            <p className="text-label mb-3">404</p>
+                            <h1 className="font-display text-3xl text-foreground mb-3">
+                              Page not found
+                            </h1>
+                            <p className="text-secondary mb-6">
+                              This address doesn&apos;t belong to a FinPath screen.
+                            </p>
+                            <button
+                              type="button"
+                              className="pill px-5 py-2"
+                              onClick={() => navigate('/dashboard')}
+                            >
+                              Go to dashboard
+                            </button>
+                          </div>
+                        </div>
                       </PageTransition>
                     </ErrorBoundary>
                   }

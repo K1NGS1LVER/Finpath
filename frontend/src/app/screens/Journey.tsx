@@ -275,8 +275,10 @@ export default function Journey({ onPennyClick }: { onPennyClick?: () => void })
         onChange={setTab}
       />
       <div
-        // @ts-expect-error — React 18 types don't include inert; it's a valid HTML5 attribute
-        inert={tab !== 'map' ? '' : undefined}
+        ref={(node) => {
+          if (!node) return;
+          node.toggleAttribute('inert', tab !== 'map');
+        }}
         style={{ display: tab === 'map' ? 'contents' : 'none' }}
       >
         <div className="flex items-start justify-between gap-4">
