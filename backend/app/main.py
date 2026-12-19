@@ -73,7 +73,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
+    # PUT = cloud profile sync, DELETE = chat history clear. Omitting them
+    # made cross-origin saves fail while GET still worked, so sync looked fine.
+    allow_methods=["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept"],
     max_age=600,
 )

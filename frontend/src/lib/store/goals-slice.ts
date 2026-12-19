@@ -3,10 +3,11 @@
 // ============================================================
 
 import type { StateCreator } from 'zustand';
-import type { Goal, GoalCompletionAction } from '../types';
+import type { Contribution, Goal, GoalCompletionAction } from '../types';
 import { appendMilestone } from '../sparks';
 import { DEBT_GOAL_ID } from './defaults';
 import {
+  currentMonthKey,
   emptyDebtProfile,
   hasDebt,
   isDebtGoalComplete,
@@ -25,6 +26,18 @@ export interface GoalsSlice {
   removeGoal: (id: string) => void;
   completeGoal: (id: string) => void;
   addLumpsum: (goalId: string, amount: number) => void;
+  /**
+   * "Mark done for this month" from Dashboard / Month / Journey. Adds the
+   * amount to the goal, stamps the month check, and records a Contribution
+   * entry. Returns whether the goal completed.
+   */
+  recordMonthlyCheck: (goalId: string, amount: number, source: Contribution['source']) => boolean;
+  /**
+   * Reverse the most recent Contribution for the goal: subtract exactly what
+   * was added, clear the month check, remove the ledger entry.
+   * `fallbackAmount` covers legacy checks made before the ledger existed.
+   */
+  undoMonthlyCheck: (goalId: string, fallbackAmount?: number) => void;
   resolveGoalCompletionDecision: (goalId: string, action: GoalCompletionAction) => void;
 }
 
@@ -241,13 +254,78 @@ export const createGoalsSlice: StateCreator<FinPathStore, [], [], GoalsSlice> = 
     store.generatePlan();
   },
 
+  recordMonthlyCheck: (goalId, amount, source) => {
+    const goal = get().goals.find((g) => g.id === goalId);
+    if (!goal) return false;
+
+    const newAmount = Math.min(goal.targetAmount, goal.currentAmount + Math.max(0, amount));
+    const applied = newAmount - goal.currentAmount;
+    const justCompleted = newAmount >= goal.targetAmount;
+
+    get().updateGoal(goalId, {
+      currentAmount: newAmount,
+      checkedThisMonth: true,
+      checkedMonthKey: currentMonthKey(),
+      status: justCompleted ? 'complete' : newAmount > 0 ? 'in-progress' : 'not-started',
+    });
+
+    set((s) => ({
+      contributions: [
+        ...(s.contributions ?? []),
+        { id: crypto.randomUUID(), goalId, amount: applied, at: Date.now(), source },
+      ],
+      lastUpdated: Date.now(),
+    }));
+
+    return justCompleted;
+  },
+
+  undoMonthlyCheck: (goalId, fallbackAmount = 0) => {
+    const state = get();
+    const entries = state.contributions ?? [];
+    let entryIndex = -1;
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if (entries[i].goalId === goalId) {
+        entryIndex = i;
+        break;
+      }
+    }
+    const entry = entryIndex >= 0 ? entries[entryIndex] : undefined;
+    const goal = state.goals.find((g) => g.id === goalId);
+    if (!goal) return;
+
+    // Reverse exactly what the ledger recorded (legacy checks fall back to
+    // the amount known at check time).
+    const newAmount = Math.max(
+      0,
+      goal.currentAmount - Math.max(0, entry ? entry.amount : fallbackAmount),
+    );
+
+    get().updateGoal(goalId, {
+      currentAmount: newAmount,
+      checkedThisMonth: false,
+      checkedMonthKey: undefined,
+      status:
+        newAmount >= goal.targetAmount ? 'complete' : newAmount > 0 ? 'in-progress' : 'not-started',
+    });
+
+    if (entry) {
+      set((s) => ({
+        contributions: (s.contributions ?? []).filter((c) => c.id !== entry.id),
+        lastUpdated: Date.now(),
+      }));
+    }
+  },
+
   resolveGoalCompletionDecision: (goalId, action) => {
     set((s) => {
       const decision = s.pendingGoalDecisions.find((item) => item.goalId === goalId);
       const freedMonthlyAmount = Math.max(0, decision?.freedMonthlyAmount || 0);
 
       const nextReserve =
-        action === 'surplus' ? s.monthlySurplusReserve + freedMonthlyAmount : s.monthlySurplusReserve;
+        action === 'surplus'
+          ? s.monthlySurplusReserve + freedMonthlyAmount
+          : s.monthlySurplusReserve;
 
       return {
         pendingGoalDecisions: removeDecisionFromQueue(s.pendingGoalDecisions, goalId),

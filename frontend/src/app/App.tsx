@@ -25,11 +25,10 @@ const PdfExportOverlay = lazy(() => import('./components/PdfExportOverlay'));
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import PennyPanel from './components/PennyPanel';
-import DemoControlPanel from './components/DemoControlPanel';
 import RouteFallback from './components/RouteFallback';
 import { useFinPathStore } from '@/lib/store';
 import { useAuthStore } from '@/lib/auth-store';
-import { initCloudSync } from '@/lib/cloud-sync';
+import { initCloudSync, subscribeCloudSyncStatus } from '@/lib/cloud-sync';
 import { useTheme } from '@/lib/theme';
 import { formatInr } from '@/lib/format';
 import ErrorBoundary from './components/ErrorBoundary';
@@ -49,7 +48,10 @@ function AppContent() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedAction, setSelectedAction] = useState<GoalCompletionAction | null>(null);
   const [isConfirming, setIsConfirming] = useState(false);
-  const [completionToast, setCompletionToast] = useState<string | null>(null);
+  const [completionToast, setCompletionToast] = useState<{
+    message: string;
+    variant?: 'success' | 'error';
+  } | null>(null);
   const confettiFiredRef = useRef<Set<string>>(new Set());
   const location = useLocation();
   const navigate = useNavigate();
@@ -75,6 +77,21 @@ function AppContent() {
     initialize();
     initCloudSync();
   }, [initialize]);
+
+  // Surface automatic cloud-sync failures (they were console.warn-only, so
+  // users believed data synced while every save failed).
+  useEffect(() => {
+    return subscribeCloudSyncStatus((status, prev) => {
+      if (status === 'failed') {
+        setCompletionToast({
+          message: 'Cloud sync failed - changes are saved on this device only',
+          variant: 'error',
+        });
+      } else if (status === 'ok' && prev === 'failed') {
+        setCompletionToast({ message: 'Cloud sync resumed' });
+      }
+    });
+  }, []);
 
   // ?demo=1 — seed the demo profile and jump to the dashboard.
   // Only guard against overwriting a real authenticated user's data.
@@ -126,11 +143,12 @@ function AppContent() {
     if (isLast) {
       navigate('/celebrate');
     } else {
-      setCompletionToast(
-        selectedAction === 'reinvest'
-          ? `${formatInr(amount)}/month reinvested across your active goals`
-          : `${formatInr(amount)}/month added to your monthly surplus reserve`,
-      );
+      setCompletionToast({
+        message:
+          selectedAction === 'reinvest'
+            ? `${formatInr(amount)}/month reinvested across your active goals`
+            : `${formatInr(amount)}/month added to your monthly surplus reserve`,
+      });
       setIsConfirming(false);
     }
   }, [
@@ -325,7 +343,6 @@ function AppContent() {
               <PdfExportOverlay />
             </Suspense>
           )}
-          <DemoControlPanel />
 
           {activeDecision && (
             <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
@@ -438,7 +455,11 @@ function AppContent() {
 
           <AnimatePresence>
             {completionToast && (
-              <Toast message={completionToast} onDismiss={() => setCompletionToast(null)} />
+              <Toast
+                message={completionToast.message}
+                variant={completionToast.variant}
+                onDismiss={() => setCompletionToast(null)}
+              />
             )}
           </AnimatePresence>
         </div>

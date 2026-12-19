@@ -94,7 +94,7 @@ export default function HealthScoreWidget({ variant }: Props) {
         <defs>
           <linearGradient id="hw-health-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="var(--accent)" />
-            <stop offset="100%" stopColor="var(--secondary-accent)" />
+            <stop offset="100%" stopColor="var(--cobalt)" />
           </linearGradient>
         </defs>
         <circle
@@ -243,7 +243,7 @@ export default function HealthScoreWidget({ variant }: Props) {
             <defs>
               <linearGradient id="hs-strip-grad" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0%" stopColor="var(--accent)" />
-                <stop offset="100%" stopColor="var(--secondary-accent)" />
+                <stop offset="100%" stopColor="var(--cobalt)" />
               </linearGradient>
             </defs>
             <circle

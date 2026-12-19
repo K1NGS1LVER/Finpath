@@ -176,7 +176,7 @@ const TravelingDot = memo(function TravelingDot({
 
 export default function Journey({ onPennyClick }: { onPennyClick?: () => void }) {
   const income = useFinPathStore((s) => s.income);
-  const updateGoal = useFinPathStore((s) => s.updateGoal);
+  const recordMonthlyCheck = useFinPathStore((s) => s.recordMonthlyCheck);
 
   const [tab, setTab] = useTabParam('tab', 'map');
 
@@ -246,13 +246,7 @@ export default function Journey({ onPennyClick }: { onPennyClick?: () => void })
       Math.round(
         Math.max(0, goal.targetAmount - goal.currentAmount) / Math.max(1, goal.timelineMonths),
       );
-    const newAmount = Math.min(goal.targetAmount, goal.currentAmount + allocation);
-    const justCompleted = newAmount >= goal.targetAmount;
-    updateGoal(goalId, {
-      checkedThisMonth: true,
-      currentAmount: newAmount,
-      status: justCompleted ? 'complete' : newAmount > 0 ? 'in-progress' : 'not-started',
-    });
+    recordMonthlyCheck(goalId, allocation, 'journey');
   };
 
   const handleRemoveCompletedClick = () => {

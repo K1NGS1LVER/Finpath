@@ -1,20 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  Loader2,
-  FileText,
-  X,
-  Check,
-  AlertCircle,
-  Download,
-  Calendar,
-  Clock,
-  RefreshCw,
-} from 'lucide-react';
+import { Loader2, FileText, X, Check, AlertCircle, Download } from 'lucide-react';
 import PdfPages from './pdf/PdfPages';
-import ScheduleConsultationModal from './ScheduleConsultationModal';
-import ConsultationCard from './ConsultationCard';
-import Toast from './Toast';
 import {
   defaultPdfFilename,
   downloadPlanPdf,
@@ -22,7 +9,6 @@ import {
   type PdfProgress,
 } from '@/lib/pdf-export';
 import { useFinPathStore } from '@/lib/store';
-import { useExpertConsultation, type ConsultationState } from '@/lib/useExpertConsultation';
 import type { FinancialProfile } from '@/lib/types';
 
 type Status = 'menu' | 'running' | 'done' | 'error' | 'cancelled';
@@ -38,18 +24,14 @@ const STEP_LABELS: Record<PdfProgress['step'], string> = {
 export default function PdfExportOverlay() {
   const exporting = useFinPathStore((s) => s.pdfExporting);
   const setExporting = useFinPathStore((s) => s.setPdfExporting);
-  const { state: consultationState, data: consultationData } = useExpertConsultation();
 
   const [snapshot, setSnapshot] = useState<FinancialProfile | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const prevConsultationState = useRef<ConsultationState>('IDLE');
 
   const [status, setStatus] = useState<Status>('menu');
   const [progress, setProgress] = useState<PdfProgress | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [scheduleModalOpen, setScheduleModalOpen] = useState(false);
-  const [showToast, setShowToast] = useState(false);
 
   useEffect(() => {
     if (!exporting) {
@@ -57,18 +39,10 @@ export default function PdfExportOverlay() {
       setStatus('menu');
       setProgress(null);
       setErrorMessage(null);
-      setScheduleModalOpen(false);
       return;
     }
     setSnapshot(useFinPathStore.getState());
   }, [exporting]);
-
-  useEffect(() => {
-    if (prevConsultationState.current === 'SCHEDULING' && consultationState === 'SCHEDULED') {
-      setShowToast(true);
-    }
-    prevConsultationState.current = consultationState;
-  }, [consultationState]);
 
   useEffect(() => {
     if (status !== 'running' || !snapshot) return;
@@ -173,31 +147,6 @@ export default function PdfExportOverlay() {
     if (status === 'done') return <Check size={20} />;
     if (status === 'error') return <AlertCircle size={20} />;
     return <FileText size={20} />;
-  })();
-
-  const scheduleButtonContent = (() => {
-    if (consultationState === 'SCHEDULING') {
-      return (
-        <>
-          <Loader2 size={14} className="animate-spin icon-wireframe" />
-          Scheduling…
-        </>
-      );
-    }
-    if (consultationState === 'SCHEDULED') {
-      return (
-        <>
-          <RefreshCw size={14} className="icon-wireframe" />
-          Reschedule Call
-        </>
-      );
-    }
-    return (
-      <>
-        <Calendar size={14} className="icon-wireframe" />
-        Schedule Call with Expert
-      </>
-    );
   })();
 
   return (
@@ -313,8 +262,7 @@ export default function PdfExportOverlay() {
                       lineHeight: 1.5,
                     }}
                   >
-                    Download a PDF snapshot of your plan, or schedule a live call with a domain
-                    expert.
+                    Download a PDF snapshot of your plan.
                   </p>
 
                   <div style={{ display: 'flex', gap: 'var(--space-1)' }}>
@@ -334,70 +282,7 @@ export default function PdfExportOverlay() {
                       <Download size={14} className="icon-wireframe" />
                       Download PDF
                     </button>
-                    <button
-                      type="button"
-                      className="pill"
-                      onClick={() => {
-                        if (consultationState !== 'SCHEDULING') {
-                          setScheduleModalOpen(true);
-                        }
-                      }}
-                      disabled={consultationState === 'SCHEDULING'}
-                      style={{
-                        flex: 1,
-                        padding: '10px 16px',
-                        border:
-                          consultationState === 'SCHEDULED'
-                            ? '1px solid var(--border)'
-                            : '1px solid transparent',
-                        background:
-                          consultationState === 'SCHEDULED'
-                            ? 'var(--surface-hover)'
-                            : consultationState === 'SCHEDULING'
-                              ? 'var(--surface-active)'
-                              : 'var(--accent)',
-                        color:
-                          consultationState === 'SCHEDULED'
-                            ? 'var(--card-foreground)'
-                            : consultationState === 'SCHEDULING'
-                              ? 'var(--tertiary)'
-                              : 'var(--on-accent)',
-                        fontFamily: 'var(--font-body)',
-                        fontSize: 'var(--text-sm)',
-                        fontWeight: 'var(--font-weight-semibold)',
-                        cursor: consultationState === 'SCHEDULING' ? 'not-allowed' : 'pointer',
-                        justifyContent: 'center',
-                        gap: 'var(--space-0_5)',
-                      }}
-                    >
-                      {scheduleButtonContent}
-                    </button>
                   </div>
-
-                  {consultationState === 'SCHEDULING' && (
-                    <div
-                      role="status"
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 'var(--space-0_5)',
-                        padding: 'var(--space-0_5) var(--space-1)',
-                        borderRadius: 'var(--radius-full)',
-                        background: 'var(--amber-subtle)',
-                        color: 'var(--amber-text)',
-                        fontSize: 'var(--text-xs)',
-                        fontWeight: 'var(--font-weight-semibold)',
-                        marginTop: 'var(--space-1)',
-                      }}
-                    >
-                      <Clock size={12} className="icon-wireframe" />
-                      Scheduling your call…
-                    </div>
-                  )}
-
-                  {consultationState === 'SCHEDULED' && consultationData && (
-                    <ConsultationCard data={consultationData} />
-                  )}
                 </>
               )}
 
@@ -527,20 +412,6 @@ export default function PdfExportOverlay() {
               )}
             </motion.div>
           </motion.div>
-
-          <ScheduleConsultationModal
-            open={scheduleModalOpen}
-            onClose={() => setScheduleModalOpen(false)}
-          />
-
-          <AnimatePresence>
-            {showToast && (
-              <Toast
-                message="Consultation scheduled. Meeting details have been emailed to your address."
-                onDismiss={() => setShowToast(false)}
-              />
-            )}
-          </AnimatePresence>
         </>
       )}
     </AnimatePresence>

@@ -7,6 +7,7 @@ import type { FinancialPlan, Goal, HealthScore, InvestmentStrategy } from '../ty
 import { calculateHealthScore } from '../health-score';
 import { generatePlan } from '../plan-engine';
 import {
+  isDoneThisMonth,
   normalizeActiveGoalPriorities,
   resolveDebtsFromGoals,
   syncDebtGoal,
@@ -90,7 +91,7 @@ export const createPlanSlice: StateCreator<FinPathStore, [], [], PlanSlice> = (s
           monthlyAllocation:
             g.category === 'debt'
               ? Math.max(0, debts.totalMonthly || 0)
-              : g.checkedThisMonth
+              : isDoneThisMonth(g)
                 ? g.monthlyAllocation || plan.recommendedAllocations[g.id] || 0
                 : plan.recommendedAllocations[g.id] || 0,
           status: nextStatus,

@@ -104,6 +104,9 @@ export interface Goal {
   color: string;
   /** Whether the user has completed the task for this month */
   checkedThisMonth?: boolean;
+  /** "YYYY-MM" the check-off happened in; checkedThisMonth only counts when
+   *  it matches the current month (see isDoneThisMonth). Missing = stale. */
+  checkedMonthKey?: string;
   /** Total lumpsum amounts added to this goal */
   lumpsumAdded?: number;
 }
@@ -199,6 +202,21 @@ export interface Dream {
   savedAt: number;
 }
 
+/**
+ * One user-confirmed contribution applied to a goal by a "mark done" action.
+ * Reversing the action removes the entry and subtracts exactly `amount`, so
+ * balances never drift from what the ledger records.
+ */
+export interface Contribution {
+  id: string;
+  goalId: string;
+  /** Amount actually applied to goal.currentAmount (clamped at target) */
+  amount: number;
+  /** epoch ms */
+  at: number;
+  source: 'month' | 'dashboard' | 'journey';
+}
+
 /** Complete user financial profile stored in Zustand */
 export interface FinancialProfile {
   /** Has the user completed onboarding? */
@@ -248,6 +266,12 @@ export interface FinancialProfile {
   debtGoalDeleted?: boolean;
   /** Hash-chained ledger of completed-goal achievements (Sparks). */
   milestones: Milestone[];
+  /**
+   * Ledger of user-confirmed monthly contributions (the check-off actions on
+   * Dashboard / Month / Journey). Every balance mutation made by a "mark done"
+   * action records an entry here so it is auditable and exactly reversible.
+   */
+  contributions: Contribution[];
   /** Saved affordability scenarios */
   dreams?: Dream[];
   /** User's age in years — used to cap EMI tenure at retirement */

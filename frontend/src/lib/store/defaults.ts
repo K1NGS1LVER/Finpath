@@ -49,6 +49,7 @@ export const defaultProfile: FinancialProfile = {
   storageMode: 'local',
   debtGoalDeleted: false,
   milestones: [],
+  contributions: [],
   demoMode: false,
   dreams: [],
   ageYears: undefined,

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import type { Goal } from '@/lib/types';
 import { getGoalIcon } from './icon-map';
 import { useFinPathStore } from '@/lib/store';
+import { isDoneThisMonth } from '@/lib/store/goal-helpers';
 import { useMotionDuration } from '@/lib/useReducedMotion';
 import { drawerEntry } from '@/app/components/motion-variants';
 
@@ -739,10 +740,10 @@ export default function JourneyGoalDetailPanel({
           }}
         >
           <button
-            onClick={() => !goal.checkedThisMonth && onCompleteMonth(goal.id)}
-            disabled={goal.checkedThisMonth === true}
+            onClick={() => !isDoneThisMonth(goal) && onCompleteMonth(goal.id)}
+            disabled={isDoneThisMonth(goal)}
             aria-label={
-              goal.checkedThisMonth
+              isDoneThisMonth(goal)
                 ? 'Goal already marked complete this month'
                 : "Mark this month's contribution as complete"
             }
@@ -754,7 +755,7 @@ export default function JourneyGoalDetailPanel({
             }}
           >
             <CheckCircle size={16} className="icon-wireframe" />
-            {goal.checkedThisMonth ? '✓ Done this month' : 'Complete for the Month'}
+            {isDoneThisMonth(goal) ? '✓ Done this month' : 'Complete for the Month'}
           </button>
           <button
             onClick={handleCompleteClick}

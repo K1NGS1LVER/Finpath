@@ -46,6 +46,7 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
   const t = useMemo(() => {
     const accent = readVar('--accent', '#495bff');
     const secondaryAccent = readVar('--secondary-accent', '#ac49ff');
+    const cobalt = readVar('--cobalt', '#3d5a80');
     const card = readVar('--card', '#ffffff');
     const cardFg = readVar('--card-foreground', '#0f172a');
     const secondary = readVar('--secondary', '#64748b');
@@ -70,9 +71,9 @@ const ShareCard = forwardRef<HTMLDivElement, ShareCardProps>(function ShareCard(
       fontDisplay,
       fontBody,
       accent35: mix(accent, 0.35),
-      secondaryAccent30: mix(secondaryAccent, 0.3),
+      secondaryAccent30: mix(cobalt, 0.3),
       cardTint: mix(card, 0.75),
-      accentGlow: mix(secondaryAccent, 0.55),
+      accentGlow: mix(accent, 0.5),
     };
   }, []);
 

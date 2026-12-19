@@ -28,6 +28,7 @@ import { motion } from 'motion/react';
 import type { Variants } from 'motion/react';
 import type { FinancialProfile } from '@/lib/types';
 import { useFinPathStore } from '@/lib/store';
+import { isDoneThisMonth } from '@/lib/store/goal-helpers';
 import { formatInr, formatInrCompact } from '@/lib/format';
 import { fireConfetti } from '@/lib/confetti';
 import { cardEntry, cappedStagger } from '@/app/components/motion-variants';
@@ -150,7 +151,7 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
   const goals = useMemo(() => rawGoals || [], [rawGoals]);
   const savings = useFinPathStore((s) => s.savings);
   const healthScore = useFinPathStore((s) => s.healthScore);
-  const updateGoal = useFinPathStore((s) => s.updateGoal);
+  const recordMonthlyCheck = useFinPathStore((s) => s.recordMonthlyCheck);
   const investments = useFinPathStore((s) => s.investments);
   const pendingGoalDecisions = useFinPathStore((s) => s.pendingGoalDecisions);
   const monthlySurplusReserve = useFinPathStore((s) => s.monthlySurplusReserve);
@@ -169,7 +170,7 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
   const animSurplus = useCountUp(surplus * periodMonths);
   const animSavings = useCountUp(savings + (periodMonths > 1 ? surplus * (periodMonths - 1) : 0));
   const activeGoals = goals.filter((g) => g.currentAmount < g.targetAmount).slice(0, 3);
-  const nextGoal = goals.find((g) => !g.checkedThisMonth && g.status !== 'complete');
+  const nextGoal = goals.find((g) => !isDoneThisMonth(g) && g.status !== 'complete');
 
   const currentNetWorth =
     savings + investments + goals.reduce((sum, g) => sum + Math.max(0, g.currentAmount), 0);
@@ -222,7 +223,7 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
       icon: Flame as LucideIcon,
       color: 'var(--red)',
       desc: 'All goals checked this month',
-      earned: goals.length > 0 && goals.every((g) => g.checkedThisMonth || g.status === 'complete'),
+      earned: goals.length > 0 && goals.every((g) => isDoneThisMonth(g) || g.status === 'complete'),
     },
     {
       name: 'Wealth Builder',
@@ -255,6 +256,7 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
         investmentReturnRate: 12,
         storageMode: 'local',
         milestones: [],
+        contributions: [],
       } as FinancialProfile),
     [
       income,
@@ -466,16 +468,7 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
                               (nextGoal.targetAmount - nextGoal.currentAmount) /
                                 Math.max(1, nextGoal.timelineMonths),
                             );
-                          const newAmt = Math.min(
-                            nextGoal.targetAmount,
-                            nextGoal.currentAmount + m,
-                          );
-                          const justCompleted = newAmt >= nextGoal.targetAmount;
-                          updateGoal(nextGoal.id, {
-                            currentAmount: newAmt,
-                            checkedThisMonth: true,
-                            status: justCompleted ? 'complete' : 'in-progress',
-                          });
+                          const justCompleted = recordMonthlyCheck(nextGoal.id, m, 'dashboard');
                           const styles = getComputedStyle(document.documentElement);
                           const accent = styles.getPropertyValue('--accent').trim() || '#495bff';
                           const secondary =
@@ -591,7 +584,7 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
                         <div>
                           <p className="activity-name">{g.name}</p>
                           <p className="activity-status">
-                            {g.checkedThisMonth ? 'Allocated' : 'Pending'}
+                            {isDoneThisMonth(g) ? 'Allocated' : 'Pending'}
                           </p>
                         </div>
                       </div>

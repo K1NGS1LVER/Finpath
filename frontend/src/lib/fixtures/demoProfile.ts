@@ -198,6 +198,7 @@ export const demoFinancialProfile: FinancialProfile = {
   investmentReturnRate: 12,
   storageMode: 'local',
   milestones: demoMilestones,
+  contributions: [],
   dreams: demoDreams,
   demoMode: true,
 };

@@ -3,7 +3,7 @@
 // Single source of truth for the entire app, composed from
 // slices: profile / goals / plan / meta.
 //
-// Persistence contract: name `finpath-store`, version 9, same
+// Persistence contract: name `finpath-store`, version 10, same
 // partialize + migrate as before the slice split — persisted
 // user data is untouched by the refactor.
 // ============================================================
@@ -30,7 +30,7 @@ export const useFinPathStore = create<FinPathStore>()(
     }),
     {
       name: 'finpath-store',
-      version: 9,
+      version: 10,
       storage: safeStorage,
       partialize: (state) => {
         const { pdfExporting: _exporting, ...rest } = state;
@@ -85,6 +85,9 @@ export const useFinPathStore = create<FinPathStore>()(
         }
         if (version < 9 && persistedState) {
           persistedState.ageYears = persistedState.ageYears ?? undefined;
+        }
+        if (version < 10 && persistedState) {
+          persistedState.contributions = persistedState.contributions ?? [];
         }
         return persistedState;
       },

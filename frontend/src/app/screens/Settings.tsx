@@ -34,6 +34,7 @@ const EXPORT_KEYS: (keyof FinancialProfile)[] = [
   'investments',
   'emergencyFund',
   'goals',
+  'contributions',
   'currency',
   'strategy',
   'monthlySurplusReserve',

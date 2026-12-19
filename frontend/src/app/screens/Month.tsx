@@ -3,6 +3,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
 import { useFinPathStore } from '@/lib/store';
+import { isDoneThisMonth } from '@/lib/store/goal-helpers';
 import { formatInr, formatInrCompact } from '@/lib/format';
 import { fireConfetti } from '@/lib/confetti';
 import { pageContainer, pageSection } from '@/app/components/motion-variants';
@@ -32,7 +33,8 @@ export default function Month() {
   const debts = useFinPathStore((s) => s.debts);
   const goals = useFinPathStore((s) => s.goals);
   const plan = useFinPathStore((s) => s.plan);
-  const updateGoal = useFinPathStore((s) => s.updateGoal);
+  const recordMonthlyCheck = useFinPathStore((s) => s.recordMonthlyCheck);
+  const undoMonthlyCheck = useFinPathStore((s) => s.undoMonthlyCheck);
   const addLumpsum = useFinPathStore((s) => s.addLumpsum);
 
   const activeGoals = useMemo(
@@ -65,7 +67,7 @@ export default function Month() {
       taskList.push({
         id: 'debt-payment',
         text: `Pay ${formatInr(debts.totalMonthly)} toward debt`,
-        done: !!debtGoal.checkedThisMonth,
+        done: isDoneThisMonth(debtGoal),
         isGoal: true,
         goalId: debtGoal.id,
         amount: debts.totalMonthly,
@@ -84,7 +86,7 @@ export default function Month() {
         taskList.push({
           id: goal.id,
           text: `Add ${formatInrCompact(monthly)} to ${goal.name} savings`,
-          done: !!goal.checkedThisMonth,
+          done: isDoneThisMonth(goal),
           isGoal: true,
           goalId: goal.id,
           amount: monthly,
@@ -159,21 +161,13 @@ export default function Month() {
       const goal = goals.find((g) => g.id === task.goalId);
       if (goal) {
         const newDoneState = !task.done;
-        let newAmount = goal.currentAmount;
+        let justCompleted = false;
 
         if (newDoneState) {
-          newAmount = Math.min(goal.targetAmount, goal.currentAmount + task.amount);
+          justCompleted = recordMonthlyCheck(goal.id, task.amount, 'month');
         } else {
-          const subtractAmount = task.committedAmount ?? task.amount;
-          newAmount = Math.max(0, goal.currentAmount - subtractAmount);
+          undoMonthlyCheck(goal.id, task.committedAmount ?? task.amount);
         }
-
-        const justCompleted = newAmount >= goal.targetAmount;
-        updateGoal(goal.id, {
-          currentAmount: newAmount,
-          checkedThisMonth: newDoneState,
-          status: justCompleted ? 'complete' : newAmount > 0 ? 'in-progress' : 'not-started',
-        });
 
         if (newDoneState) {
           const styles = getComputedStyle(document.documentElement);
@@ -258,7 +252,7 @@ export default function Month() {
   // ── Impact micro-row goals ───────────────────────────────
   const impactGoals = useMemo(
     () =>
-      activeGoals.filter((g) => (g.monthlyAllocation || 0) > 0 || g.checkedThisMonth).slice(0, 4),
+      activeGoals.filter((g) => (g.monthlyAllocation || 0) > 0 || isDoneThisMonth(g)).slice(0, 4),
     [activeGoals],
   );
 
@@ -444,7 +438,7 @@ export default function Month() {
               ) : (
                 impactGoals.map((goal) => {
                   const task = tasks.find((t) => t.goalId === goal.id);
-                  const isDone = task ? task.done : !!goal.checkedThisMonth;
+                  const isDone = task ? task.done : isDoneThisMonth(goal);
                   const addition = isDone
                     ? 0
                     : task?.amount !== undefined

@@ -25,6 +25,7 @@ const SYNCED_KEYS: (keyof FinancialProfile)[] = [
   'investments',
   'emergencyFund',
   'goals',
+  'contributions',
   'currency',
   'strategy',
   'monthlySurplusReserve',
@@ -47,6 +48,34 @@ let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let lastSerialized = '';
 let lastPushedAt = 0;
 let subscribed = false;
+
+// ============================================================
+// Push status — surfaced in the UI so a failed sync is visible
+// instead of a console.warn nobody reads.
+// ============================================================
+export type CloudSyncStatus = 'idle' | 'ok' | 'failed';
+let syncStatus: CloudSyncStatus = 'idle';
+const statusListeners = new Set<(status: CloudSyncStatus, prev: CloudSyncStatus) => void>();
+
+export function getCloudSyncStatus(): CloudSyncStatus {
+  return syncStatus;
+}
+
+export function subscribeCloudSyncStatus(
+  cb: (status: CloudSyncStatus, prev: CloudSyncStatus) => void,
+): () => void {
+  statusListeners.add(cb);
+  return () => {
+    statusListeners.delete(cb);
+  };
+}
+
+function setSyncStatus(next: CloudSyncStatus): void {
+  if (next === syncStatus) return;
+  const prev = syncStatus;
+  syncStatus = next;
+  for (const cb of statusListeners) cb(next, prev);
+}
 let hydrateInFlight: Promise<
   'no-auth' | 'no-remote' | 'remote-newer' | 'local-newer' | 'equal' | 'error'
 > | null = null;
@@ -81,14 +110,17 @@ async function pushNow(opts: { force?: boolean } = {}): Promise<boolean> {
         console.warn('[cloud-sync] remote newer — skipping push (409).');
       } else {
         console.warn('[cloud-sync] PUT /api/profile failed:', res.status);
+        setSyncStatus('failed');
       }
       return false;
     }
     lastSerialized = serialized;
     lastPushedAt = Date.now();
+    setSyncStatus('ok');
     return true;
   } catch (e) {
     console.warn('[cloud-sync] PUT error:', e);
+    setSyncStatus('failed');
     return false;
   }
 }
@@ -177,6 +209,7 @@ export function initCloudSync(): void {
 export function resetCloudSyncCache(): void {
   lastSerialized = '';
   lastPushedAt = 0;
+  setSyncStatus('idle');
   if (debounceTimer) {
     clearTimeout(debounceTimer);
     debounceTimer = null;

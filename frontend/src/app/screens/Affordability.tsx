@@ -308,6 +308,7 @@ export default function Affordability({ onPennyClick }: { onPennyClick?: () => v
         investmentReturnRate,
         storageMode: 'local',
         milestones: [],
+        contributions: [],
       }) as FinancialProfile,
     [
       income,

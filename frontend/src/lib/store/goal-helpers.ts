@@ -145,6 +145,21 @@ export function normalizeDebtProfile(debts: DebtProfile): DebtProfile {
   };
 }
 
+/** "YYYY-MM" of the local month. */
+export function currentMonthKey(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+
+/**
+ * checkedThisMonth only counts for the month it was checked in. Without a
+ * checkedMonthKey (legacy persisted data) the flag is treated as stale, so a
+ * month-old check no longer reads as "all caught up" forever.
+ */
+export function isDoneThisMonth(goal: Pick<Goal, 'checkedThisMonth' | 'checkedMonthKey'>): boolean {
+  return goal.checkedThisMonth === true && goal.checkedMonthKey === currentMonthKey();
+}
+
 export function isDebtGoalComplete(goal: Goal | undefined): boolean {
   return !!(goal && goal.category === 'debt' && goal.status === 'complete');
 }
@@ -176,15 +191,12 @@ export function makeDebtGoal(
     monthlyAllocation: Math.max(0, debts.totalMonthly || 0),
     color: 'var(--red)',
     checkedThisMonth: existingGoal?.checkedThisMonth,
+    checkedMonthKey: existingGoal?.checkedMonthKey,
     lumpsumAdded: existingGoal?.lumpsumAdded,
   };
 }
 
-export function syncDebtGoal(
-  goals: Goal[],
-  debts: DebtProfile,
-  debtGoalDeleted?: boolean,
-): Goal[] {
+export function syncDebtGoal(goals: Goal[], debts: DebtProfile, debtGoalDeleted?: boolean): Goal[] {
   const existingDebtGoal = goals.find((goal) => goal.id === DEBT_GOAL_ID);
   const goalsWithoutDebt = goals.filter((goal) => goal.id !== DEBT_GOAL_ID);
 

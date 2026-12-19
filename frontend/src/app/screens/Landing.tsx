@@ -15,10 +15,9 @@ import {
   CalendarCheck,
   Coins,
   Star,
-  MessageCircle,
 } from 'lucide-react';
 import FinPathLogo from '@/app/components/FinPathLogo';
-import { useCountUp, useInView } from './landing/hooks';
+import { useInView } from './landing/hooks';
 import { FeatGoals, FeatDebt, FeatPenny, FeatScenarios } from './landing/feature-demos';
 
 interface LandingProps {
@@ -45,11 +44,7 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
   const [pennyMsgs, setPennyMsgs] = useState<PennyMsg[]>([]);
   const [pennyTyping, setPennyTyping] = useState(false);
 
-  const [statsRef, statsInView] = useInView(0.3);
   const [pennyRef, pennyInView] = useInView(0.15);
-
-  const n1 = useCountUp(450, statsInView);
-  const n2 = useCountUp(12000, statsInView);
 
   useEffect(() => {
     const el = pageRef.current;
@@ -136,30 +131,6 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
     },
   ];
 
-  const TESTIMONIALS = [
-    {
-      initials: 'AK',
-      quote:
-        "I've run P&Ls at Fortune 500 companies for 20 years. FinPath is the first tool that brings that rigour to personal finances. The scenario engine alone is worth it.",
-      name: 'Ananya Krishnan',
-      role: 'CFO, Bangalore-based SaaS',
-    },
-    {
-      initials: 'RV',
-      quote:
-        'My CA told me I was saving too little. I set a target in FinPath and within 3 months went from 12% to 26% savings rate. The auto-allocation removed all mental load.',
-      name: 'Rahul Venkatesh',
-      role: 'VP Product, Mumbai',
-    },
-    {
-      initials: 'PS',
-      quote:
-        'Debt payoff felt like guesswork until FinPath showed Avalanche vs Snowball side by side. I chose Avalanche and will save ₹1.8L in interest.',
-      name: 'Priya Sharma',
-      role: 'Engineering Lead, Delhi',
-    },
-  ];
-
   const FeatVisual = FEATURES[activeFeature].Visual;
 
   const scrollTo = (id: string) => {
@@ -190,7 +161,7 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
           {[
             ['Features', '#features'],
             ['How it works', '#how'],
-            ['Testimonials', '#testimonials'],
+            ['Capabilities', '#features'],
           ].map(([label, href]) => (
             <a
               key={label}
@@ -391,15 +362,14 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
 
       {/* Stats */}
       <div
-        ref={statsRef}
         className="border-y border-border px-6 md:px-12 py-8"
         style={{ background: 'var(--surface-tint)' }}
       >
         <div className="max-w-[1240px] mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8">
           {[
-            { Icon: Coins, val: `₹${n1}Cr`, label: 'tracked across goals' },
-            { Icon: Target, val: `${n2.toLocaleString('en-IN')}+`, label: 'active users' },
-            { Icon: Star, val: '4.9', label: 'average rating' },
+            { Icon: Coins, val: '100%', label: 'your plan data stays yours' },
+            { Icon: Target, val: '3', label: 'goal payoff strategies' },
+            { Icon: Star, val: '24/7', label: 'plan visibility, no advisor appointment' },
           ].map((s) => (
             <div key={s.label} className="flex items-baseline gap-3">
               <s.Icon
@@ -720,50 +690,7 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
         </div>
       </section>
 
-      {/* Testimonials */}
-      <section id="testimonials" className="px-6 md:px-12 py-20 md:py-28 border-y border-border">
-        <div className="max-w-[1240px] mx-auto">
-          <div className="max-w-[620px] mb-12">
-            <h2 className={sectionHead}>Real results, real people</h2>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((c) => (
-              <figure key={c.name} className="flex flex-col pt-6 border-t border-border">
-                <MessageCircle size={18} strokeWidth={1.5} className="text-tertiary mb-4" />
-                <blockquote
-                  className="font-display text-foreground flex-1"
-                  style={{
-                    fontSize: 19,
-                    lineHeight: 1.5,
-                    fontWeight: 400,
-                    letterSpacing: '-0.005em',
-                  }}
-                >
-                  {c.quote}
-                </blockquote>
-                <figcaption className="flex items-center gap-3 mt-6">
-                  <div
-                    className="flex items-center justify-center text-xs font-semibold text-secondary border border-border"
-                    style={{
-                      width: 38,
-                      height: 38,
-                      borderRadius: '50%',
-                      background: 'var(--surface-tint)',
-                    }}
-                  >
-                    {c.initials}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-foreground">{c.name}</p>
-                    <p className="text-xs text-tertiary">{c.role}</p>
-                  </div>
-                </figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Testimonials removed - use only real, consented beta feedback. */}
 
       {/* CTA */}
       <section className="px-6 md:px-12 py-24 md:py-32 text-center">
@@ -781,7 +708,8 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
             Where does your next rupee go?
           </h2>
           <p className="text-[17px] leading-relaxed text-secondary mb-9">
-            Join thousands of Indian professionals who&apos;ve stopped guessing and started knowing.
+            Start with your numbers. FinPath works on the plan you build, without claiming to
+            predict outcomes you cannot verify.
           </p>
           <button onClick={() => navigate('/auth')} className="btn-primary h-12 px-8 text-base">
             Start My Free Journey
