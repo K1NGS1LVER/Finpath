@@ -4,4 +4,4 @@
 // (and any external tooling) stays stable.
 // ============================================================
 
-export { useFinPathStore, type FinPathStore } from './store/index';
+export { useFinPathStore, migrateProfile, type FinPathStore } from './store/index';

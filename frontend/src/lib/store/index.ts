@@ -3,7 +3,7 @@
 // Single source of truth for the entire app, composed from
 // slices: profile / goals / plan / meta.
 //
-// Persistence contract: name `finpath-store`, version 10, same
+// Persistence contract: name `finpath-store`, version 11, same
 // partialize + migrate as before the slice split — persisted
 // user data is untouched by the refactor.
 // ============================================================
@@ -19,6 +19,52 @@ import { createMetaSlice, type MetaSlice } from './meta-slice';
 
 export type FinPathStore = FinancialProfile & ProfileSlice & GoalsSlice & PlanSlice & MetaSlice;
 
+export function migrateProfile(persistedState: unknown, version: number): unknown {
+  if (!persistedState || typeof persistedState !== 'object') return persistedState;
+  const state = persistedState as Record<string, unknown>;
+  if (version < 2 && state.income && typeof state.income === 'object') {
+    const inc = state.income as Record<string, unknown>;
+    inc.primary = inc.salary ?? 0;
+    inc.secondary = inc.freelance ?? 0;
+    inc.variablePercent = 0;
+    inc.variable = 0;
+    delete inc.salary;
+    delete inc.freelance;
+  }
+  if (version < 3 && state.income && typeof state.income === 'object') {
+    const inc = state.income as Record<string, unknown>;
+    inc.primaryIncrement = inc.primaryIncrement ?? inc.expectedAnnualIncrement ?? 0;
+    inc.secondaryIncrement = inc.secondaryIncrement ?? 0;
+    inc.passiveIncrement = inc.passiveIncrement ?? 0;
+    inc.variable = Math.round((Number(inc.passive || 0) * Number(inc.variablePercent || 0)) / 100);
+    inc.total =
+      Number(inc.primary || 0) +
+      Number(inc.secondary || 0) +
+      Number(inc.passive || 0) +
+      Number(inc.variable || 0);
+  }
+  if (version < 4) state.investmentReturnRate = state.investmentReturnRate ?? 12;
+  if (version < 5) state.storageMode = state.storageMode ?? 'local';
+  if (version < 6) state.milestones = state.milestones ?? [];
+  if (version < 7 && state.income && typeof state.income === 'object') {
+    const inc = state.income as Record<string, unknown>;
+    inc.netRate = inc.netRate ?? 1.0;
+    inc.netMonthly =
+      inc.netMonthly ??
+      Math.round(
+        Number(inc.primary || 0) * Number(inc.netRate) +
+          Number(inc.secondary || 0) +
+          Number(inc.passive || 0) +
+          Number(inc.variable || 0),
+      );
+  }
+  if (version < 8) state.dreams = state.dreams ?? [];
+  if (version < 9) state.ageYears = state.ageYears ?? undefined;
+  if (version < 10) state.contributions = state.contributions ?? [];
+  if (version < 11) state.accounts = [];
+  return state;
+}
+
 export const useFinPathStore = create<FinPathStore>()(
   persist(
     (...args) => ({
@@ -30,67 +76,13 @@ export const useFinPathStore = create<FinPathStore>()(
     }),
     {
       name: 'finpath-store',
-      version: 10,
+      version: 11,
       storage: safeStorage,
       partialize: (state) => {
         const { pdfExporting: _exporting, ...rest } = state;
         return rest;
       },
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      migrate: (persistedState: any, version: number) => {
-        if (version < 2 && persistedState?.income) {
-          const inc = persistedState.income;
-          inc.primary = inc.salary ?? 0;
-          inc.secondary = inc.freelance ?? 0;
-          inc.variablePercent = 0;
-          inc.variable = 0;
-          delete inc.salary;
-          delete inc.freelance;
-        }
-        if (version < 3 && persistedState?.income) {
-          const inc = persistedState.income;
-          inc.primaryIncrement = inc.primaryIncrement ?? inc.expectedAnnualIncrement ?? 0;
-          inc.secondaryIncrement = inc.secondaryIncrement ?? 0;
-          inc.passiveIncrement = inc.passiveIncrement ?? 0;
-          // Fix variable base: recompute from passive
-          inc.variable = Math.round(((inc.passive || 0) * (inc.variablePercent || 0)) / 100);
-          inc.total = (inc.primary || 0) + (inc.secondary || 0) + (inc.passive || 0) + inc.variable;
-        }
-        if (version < 4 && persistedState) {
-          // Seed default 12% to preserve pre-existing plan output for
-          // already-onboarded users who never saw the Scenarios picker.
-          persistedState.investmentReturnRate = persistedState.investmentReturnRate ?? 12;
-        }
-        if (version < 5 && persistedState) {
-          // Existing users default to 'local' — cloud sync is opt-in.
-          persistedState.storageMode = persistedState.storageMode ?? 'local';
-        }
-        if (version < 6 && persistedState) {
-          persistedState.milestones = persistedState.milestones ?? [];
-        }
-        if (version < 7 && persistedState?.income) {
-          const inc = persistedState.income;
-          inc.netRate = inc.netRate ?? 1.0;
-          inc.netMonthly =
-            inc.netMonthly ??
-            Math.round(
-              (inc.primary || 0) * inc.netRate +
-                (inc.secondary || 0) +
-                (inc.passive || 0) +
-                (inc.variable || 0),
-            );
-        }
-        if (version < 8 && persistedState) {
-          persistedState.dreams = persistedState.dreams ?? [];
-        }
-        if (version < 9 && persistedState) {
-          persistedState.ageYears = persistedState.ageYears ?? undefined;
-        }
-        if (version < 10 && persistedState) {
-          persistedState.contributions = persistedState.contributions ?? [];
-        }
-        return persistedState;
-      },
+      migrate: migrateProfile,
     },
   ),
 );
