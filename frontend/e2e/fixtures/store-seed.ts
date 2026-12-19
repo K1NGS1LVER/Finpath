@@ -100,12 +100,42 @@ export const SEEDED_STORE = {
     monthlySurplusReserve: 0,
     chatHistory: [],
     pendingGoalDecisions: [],
-    healthScore: null,
-    plan: null,
+    healthScore: {
+      overall: 52,
+      incomeStability: 15,
+      debtLoad: 10,
+      savingsRate: 12,
+      emergencyFund: 15,
+      actions: ['Review emergency fund coverage', 'Review high-interest debt'],
+    },
+    plan: {
+      months: [],
+      totalMonths: 24,
+      goalCompletionDates: { 'goal-emergency': '2028-12-01' },
+      recommendedAllocations: { 'goal-emergency': 8000 },
+    },
+    accounts: [
+      {
+        id: 'acct-savings',
+        name: 'Emergency Savings',
+        type: 'savings',
+        balance: 15000,
+        asOfDate: '2026-11-01',
+        isEstimate: false,
+      },
+      {
+        id: 'acct-cash',
+        name: 'Daily Cash',
+        type: 'cash',
+        balance: 5000,
+        asOfDate: null,
+        isEstimate: true,
+      },
+    ],
+    contributions: [],
     lastUpdated: 1747400000000,
   },
-  // Must match STORE_PERSIST_VERSION in frontend/src/lib/store.ts — bump both together.
-  version: 5,
+  version: 11,
 };
 
 import type { Page } from '@playwright/test';
