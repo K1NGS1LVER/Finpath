@@ -19,7 +19,7 @@ test.describe('settings balances', () => {
     await page.getByLabel('Account balance').fill('2000');
     await page.getByRole('button', { name: 'Add' }).click();
 
-    await expect(page.getByDisplayValue('Weekend Cash')).toBeVisible();
+    await expect(page.getByLabel('Weekend Cash name')).toBeVisible();
 
     const saved = await page.evaluate(() =>
       JSON.parse(localStorage.getItem('finpath-store') ?? '{}'),

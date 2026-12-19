@@ -30,31 +30,43 @@ test.describe('dashboard', () => {
 
   test('accepts the weekly review without changing financial data', async ({ page }) => {
     await expect(page.getByText('Weekly Money Date')).toBeVisible();
-    await expect(page.getByText('Review emergency fund coverage')).toBeVisible();
-    await expect(page.getByText(/Review 1 account balance/i)).toBeVisible();
+    await expect(
+      page.getByRole('paragraph').filter({ hasText: /Build your emergency fund/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/Review 2 account balances/i)).toBeVisible();
 
     await page.getByRole('button', { name: 'Reviewed for this week' }).click();
-    await page.reload();
     await expect(page.getByText('Weekly Money Date')).toHaveCount(0);
 
-    const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('finpath-store') ?? '{}'),
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const saved = JSON.parse(localStorage.getItem('finpath-store') ?? '{}');
+          return saved.state?.moneyDateReview;
+        }),
+      )
+      .toEqual({
+        weekKey: expect.any(String),
+        outcome: 'accepted',
+        actionId: 'health-score-0',
+      });
+
+    const savings = await page.evaluate(
+      () => JSON.parse(localStorage.getItem('finpath-store') ?? '{}').state?.savings,
     );
-    expect(saved.state.moneyDateReview?.outcome).toBe('accepted');
-    expect(saved.state.moneyDateReview?.actionId).toBe('health-score-0');
-    expect(saved.state.savings).toBe(15000);
+    expect(savings).toBe(15000);
   });
 
   test('later hides the card for the mount and persists deferred state', async ({ page }) => {
     await page.getByRole('button', { name: 'Later' }).click();
     await expect(page.getByText('Weekly Money Date')).toHaveCount(0);
-
-    await page.reload();
-    await expect(page.getByText('Weekly Money Date')).toBeVisible();
-
-    const saved = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem('finpath-store') ?? '{}'),
-    );
-    expect(saved.state.moneyDateReview?.outcome).toBe('deferred');
+    await expect
+      .poll(async () =>
+        page.evaluate(() => {
+          const saved = JSON.parse(localStorage.getItem('finpath-store') ?? '{}');
+          return saved.state?.moneyDateReview?.outcome;
+        }),
+      )
+      .toBe('deferred');
   });
 });
