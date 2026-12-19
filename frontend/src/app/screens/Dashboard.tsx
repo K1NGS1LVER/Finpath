@@ -257,6 +257,7 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
         storageMode: 'local',
         milestones: [],
         contributions: [],
+        accounts: [],
       } as FinancialProfile),
     [
       income,

@@ -18,6 +18,7 @@ import { useAuthStore } from '@/lib/auth-store';
 import { flushCloudSync, hydrateFromRemote } from '@/lib/cloud-sync';
 import { pageContainer, pageSection } from '@/app/components/motion-variants';
 import type { FinancialProfile, StorageMode } from '@/lib/types';
+import AccountBalances from '@/app/components/AccountBalances';
 
 type StatusKind = 'info' | 'success' | 'warn' | 'error';
 interface StatusMessage {
@@ -359,6 +360,18 @@ export default function Settings() {
             </p>
           )}
         </div>
+      </motion.section>
+
+      {/* Balances */}
+      <motion.section
+        variants={pageSection}
+        className="bento-card mb-4"
+        style={{ padding: 'var(--space-4)' }}
+      >
+        <h2 className="text-heading" style={{ color: 'var(--card-foreground)', marginBottom: 8 }}>
+          Account &amp; debt balances
+        </h2>
+        <AccountBalances />
       </motion.section>
 
       {/* Appearance */}
