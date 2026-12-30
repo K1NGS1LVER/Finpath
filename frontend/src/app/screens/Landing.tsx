@@ -10,14 +10,11 @@ import {
   Moon,
   LogIn,
   Check,
-  Send,
   FileText,
   CalendarCheck,
   Coins,
-  Star,
 } from 'lucide-react';
 import FinPathLogo from '@/app/components/FinPathLogo';
-import { useInView } from './landing/hooks';
 import { FeatGoals, FeatDebt, FeatPenny, FeatScenarios } from './landing/feature-demos';
 
 interface LandingProps {
@@ -25,26 +22,12 @@ interface LandingProps {
   setIsDark: (dark: boolean) => void;
 }
 
-type PennyMsg = { role: 'user' | 'penny'; text: string };
-
-const ALLOCATION = [
-  { label: 'House down payment', amount: '₹51,391', pct: 37.2, color: 'var(--teal)' },
-  { label: 'Vacation — Japan', amount: '₹23,789', pct: 17.2, color: 'var(--terracotta)' },
-  { label: 'Debt payoff', amount: '₹14,500', pct: 10.5, color: 'var(--rose)' },
-  { label: 'Emergency fund', amount: '₹3,000', pct: 2.2, color: 'var(--tertiary-accent)' },
-  { label: 'Monthly surplus', amount: '₹45,500', pct: 32.9, color: 'var(--accent)' },
-];
-
 export default function Landing({ isDark, setIsDark }: LandingProps) {
   const navigate = useNavigate();
   const pageRef = useRef<HTMLDivElement>(null);
 
   const [scrolled, setScrolled] = useState(false);
   const [activeFeature, setActiveFeature] = useState(0);
-  const [pennyMsgs, setPennyMsgs] = useState<PennyMsg[]>([]);
-  const [pennyTyping, setPennyTyping] = useState(false);
-
-  const [pennyRef, pennyInView] = useInView(0.15);
 
   useEffect(() => {
     const el = pageRef.current;
@@ -53,56 +36,6 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
     el.addEventListener('scroll', h, { passive: true });
     return () => el.removeEventListener('scroll', h);
   }, []);
-
-  // Penny chat loop
-  useEffect(() => {
-    if (!pennyInView) return;
-    let cancelled = false;
-    const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-    const run = async (): Promise<void> => {
-      await delay(600);
-      if (cancelled) return;
-      setPennyMsgs([{ role: 'user', text: 'When can I afford the Royal Enfield?' }]);
-      await delay(700);
-      if (cancelled) return;
-      setPennyTyping(true);
-      await delay(1400);
-      if (cancelled) return;
-      setPennyTyping(false);
-      setPennyMsgs((m) => [
-        ...m,
-        {
-          role: 'penny',
-          text: "At ₹8,500/month you'll hit your ₹2L target by July 2027 — 13 months away. A ₹2K top-up gets you there by May 2027. Want me to update the plan?",
-        },
-      ]);
-      await delay(2200);
-      if (cancelled) return;
-      setPennyMsgs((m) => [...m, { role: 'user', text: 'Yes please — update it!' }]);
-      await delay(600);
-      if (cancelled) return;
-      setPennyTyping(true);
-      await delay(1600);
-      if (cancelled) return;
-      setPennyTyping(false);
-      setPennyMsgs((m) => [
-        ...m,
-        {
-          role: 'penny',
-          text: "Done! I've bumped your allocation to ₹10,500/month. You'll save ₹4,200 in total. New goal date: May 2027.",
-        },
-      ]);
-      await delay(4000);
-      if (cancelled) return;
-      setPennyMsgs([]);
-      setPennyTyping(false);
-      if (!cancelled) run();
-    };
-    run();
-    return () => {
-      cancelled = true;
-    };
-  }, [pennyInView]);
 
   const FEATURES = [
     {
@@ -272,14 +205,8 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
                 ))}
               </div>
               <div className="flex items-center gap-2">
-                <div className="flex gap-0.5">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={11} fill="var(--amber)" color="var(--amber)" />
-                  ))}
-                </div>
                 <p className="text-xs text-secondary">
-                  Trusted by <strong className="text-foreground font-semibold">12,000+</strong>{' '}
-                  Indian professionals
+                  Built for Indian professionals — no spreadsheet, no guesswork.
                 </p>
               </div>
             </motion.div>
@@ -297,63 +224,13 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
               className="bg-card border border-border overflow-hidden"
               style={{ borderRadius: 'var(--radius-xl)', boxShadow: 'var(--shadow-md)' }}
             >
-              <div className="flex items-baseline justify-between px-6 pt-5 pb-3">
-                <span className="text-sm font-medium text-secondary">December allocation</span>
-                <span className="text-xs text-tertiary">Auto-balanced</span>
-              </div>
-              <div className="px-6 pb-5">
-                <p className="text-xs text-tertiary mb-1">Monthly income</p>
-                <p
-                  className="font-display text-foreground slashed-zero"
-                  style={{ fontSize: 46, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1 }}
-                >
-                  ₹1,38,180
+              <div className="px-6 pt-6 pb-5">
+                <h3 className="text-sm font-medium text-secondary mb-3">What FinPath does</h3>
+                <p className="text-sm text-secondary leading-relaxed">
+                  Maps your income to every goal, debt, and reserve automatically — then rebalances
+                  each month as your numbers change. Everything stays on your device; nothing is
+                  sold or shared.
                 </p>
-              </div>
-
-              <div className="px-6 pb-5">
-                <div
-                  className="flex w-full overflow-hidden"
-                  style={{ height: 10, borderRadius: 4, gap: 2 }}
-                >
-                  {ALLOCATION.map((a) => (
-                    <div
-                      key={a.label}
-                      style={{ width: `${a.pct}%`, background: a.color, borderRadius: 2 }}
-                    />
-                  ))}
-                </div>
-              </div>
-
-              <div className="border-t border-border">
-                {ALLOCATION.map((a) => (
-                  <div
-                    key={a.label}
-                    className="flex items-center justify-between px-6 py-3 border-b border-border last:border-b-0"
-                  >
-                    <span className="flex items-center gap-2.5 text-sm text-secondary">
-                      <span style={{ width: 8, height: 8, borderRadius: 2, background: a.color }} />
-                      {a.label}
-                    </span>
-                    <span
-                      className="text-sm text-foreground slashed-zero"
-                      style={{ fontWeight: 600 }}
-                    >
-                      {a.amount}
-                      <span className="text-tertiary font-normal" style={{ fontWeight: 400 }}>
-                        {' '}
-                        /mo
-                      </span>
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <div
-                className="px-6 py-4 text-xs text-tertiary"
-                style={{ background: 'var(--surface-tint)' }}
-              >
-                Every goal is on track. Emergency reserve covers 4.2 months.
               </div>
             </div>
           </motion.div>
@@ -369,7 +246,7 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
           {[
             { Icon: Coins, val: '100%', label: 'your plan data stays yours' },
             { Icon: Target, val: '3', label: 'goal payoff strategies' },
-            { Icon: Star, val: '24/7', label: 'plan visibility, no advisor appointment' },
+            { Icon: Check, val: '24/7', label: 'plan visibility, no advisor appointment' },
           ].map((s) => (
             <div key={s.label} className="flex items-baseline gap-3">
               <s.Icon
@@ -516,10 +393,7 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
 
       {/* Penny demo */}
       <section className="px-6 md:px-12 py-20 md:py-28">
-        <div
-          ref={pennyRef}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center max-w-[1080px] mx-auto"
-        >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center max-w-[1080px] mx-auto">
           <div className="text-center lg:text-left">
             <h2 className={sectionHead}>Your AI financial companion</h2>
             <p className={`mt-4 mb-7 text-base leading-relaxed ${muted}`}>
@@ -574,117 +448,12 @@ export default function Landing({ isDark, setIsDark }: LandingProps) {
               </div>
             </div>
 
-            <div className="p-4 flex flex-col gap-2.5 justify-end" style={{ minHeight: 256 }}>
-              {pennyMsgs.length === 0 && (
-                <p className="text-center text-[13px] text-tertiary py-6">
-                  Penny is ready to help...
-                </p>
-              )}
-              {pennyMsgs.map((m, i) => (
-                <motion.div
-                  key={i}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className={`flex items-end gap-2 ${
-                    m.role === 'user' ? 'justify-end' : 'justify-start'
-                  }`}
-                >
-                  {m.role === 'penny' && (
-                    <div
-                      className="flex items-center justify-center text-[11px] font-semibold shrink-0"
-                      style={{
-                        width: 26,
-                        height: 26,
-                        borderRadius: '50%',
-                        background: 'var(--accent)',
-                        color: 'var(--on-accent)',
-                      }}
-                    >
-                      P
-                    </div>
-                  )}
-                  <div
-                    className="text-[13px] leading-relaxed"
-                    style={{
-                      maxWidth: '80%',
-                      padding: '10px 14px',
-                      borderRadius: m.role === 'user' ? '14px 14px 4px 14px' : '4px 14px 14px 14px',
-                      background: m.role === 'user' ? 'var(--accent)' : 'var(--surface-tint)',
-                      border: m.role === 'penny' ? '1px solid var(--border)' : 'none',
-                      color: m.role === 'user' ? 'var(--on-accent)' : 'var(--secondary)',
-                    }}
-                  >
-                    {m.text}
-                  </div>
-                </motion.div>
-              ))}
-              {pennyTyping && (
-                <div className="flex gap-2 items-end">
-                  <div
-                    className="flex items-center justify-center text-[11px] font-semibold shrink-0"
-                    style={{
-                      width: 26,
-                      height: 26,
-                      borderRadius: '50%',
-                      background: 'var(--accent)',
-                      color: 'var(--on-accent)',
-                    }}
-                  >
-                    P
-                  </div>
-                  <div
-                    className="flex gap-1 items-center px-4 py-3 border border-border"
-                    style={{
-                      borderRadius: '4px 14px 14px 14px',
-                      background: 'var(--surface-tint)',
-                    }}
-                  >
-                    {[0, 1, 2].map((d) => (
-                      <motion.div
-                        key={d}
-                        style={{
-                          width: 6,
-                          height: 6,
-                          borderRadius: '50%',
-                          background: 'var(--secondary)',
-                        }}
-                        animate={{ y: [0, -4, 0], opacity: [0.35, 1, 0.35] }}
-                        transition={{
-                          duration: 1.2,
-                          repeat: Infinity,
-                          delay: d * 0.18,
-                          ease: 'easeInOut',
-                        }}
-                      />
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            <div
-              className="flex gap-2 p-3 border-t border-border"
-              style={{ background: 'var(--surface-tint)' }}
-            >
-              <div
-                className="flex-1 px-3.5 py-2.5 text-[13px] text-tertiary bg-card border border-border"
-                style={{ borderRadius: 8 }}
-              >
-                Ask Penny anything...
-              </div>
-              <div
-                className="flex items-center justify-center shrink-0"
-                style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: 8,
-                  background: 'var(--accent)',
-                  color: 'var(--on-accent)',
-                }}
-              >
-                <Send size={15} strokeWidth={1.8} />
-              </div>
+            <div className="p-8 flex flex-col items-center justify-center text-center">
+              <p className="text-center text-[13px] text-secondary leading-relaxed max-w-md">
+                Penny is your in-app AI companion. Once you&apos;ve built your plan, ask her
+                anything &mdash; from &quot;what should I pay this month&quot; to &quot;can I afford
+                a vacation next year.&quot; She reads your full plan and answers in plain language.
+              </p>
             </div>
           </div>
         </div>

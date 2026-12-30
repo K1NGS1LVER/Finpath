@@ -71,7 +71,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
       <button
         onClick={onMenuClick}
         aria-label="Open menu"
-        className="w-10 h-10 rounded-full flex items-center justify-center transition-transform hover:opacity-105 active:scale-[0.97] md:hidden text-foreground bg-surface-hover"
+        className="tap-target w-10 h-10 rounded-full flex items-center justify-center transition-transform hover:opacity-105 active:scale-[0.97] md:hidden text-foreground bg-surface-hover"
       >
         <Menu size={20} className="icon-wireframe" />
       </button>
@@ -112,7 +112,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
 
         <button
           onClick={handleToggleTheme}
-          className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all hover:opacity-110 active:scale-[0.97] text-foreground bg-surface-hover ${isDark ? 'shadow-[0_0_15px_var(--border)]' : ''}`}
+          className={`tap-target relative w-10 h-10 rounded-full flex items-center justify-center transition-all hover:opacity-110 active:scale-[0.97] text-foreground bg-surface-hover ${isDark ? 'shadow-[0_0_15px_var(--border)]' : ''}`}
           aria-label="Toggle Theme"
         >
           <Sun
