@@ -26,8 +26,19 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
   const levelInfo = computeLevel(totalSparks);
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [iconBlur, setIconBlur] = useState(0);
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const dropdownDuration = useMotionDuration(0.2);
+
+  const handleToggleTheme = () => {
+    setIsDark(!isDark);
+    // Brief blur on both icons so the swap reads as a soft blur transition
+    // instead of a hard crossfade (tip 14).
+    setIconBlur(6);
+    if (blurTimer.current) clearTimeout(blurTimer.current);
+    blurTimer.current = setTimeout(() => setIconBlur(0), 240);
+  };
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -100,7 +111,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
         )}
 
         <button
-          onClick={() => setIsDark(!isDark)}
+          onClick={handleToggleTheme}
           className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all hover:opacity-110 active:scale-[0.97] text-foreground bg-surface-hover ${isDark ? 'shadow-[0_0_15px_var(--border)]' : ''}`}
           aria-label="Toggle Theme"
         >
@@ -109,6 +120,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
             className="icon-wireframe absolute transition-all duration-500"
             style={{
               opacity: isDark ? 0 : 1,
+              filter: `blur(${iconBlur}px)`,
               transform: isDark ? 'rotate(90deg) scale(0.2)' : 'rotate(0deg) scale(1)',
               transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
             }}
@@ -118,6 +130,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
             className="icon-wireframe absolute transition-all duration-500"
             style={{
               opacity: isDark ? 1 : 0,
+              filter: `blur(${iconBlur}px)`,
               transform: isDark ? 'rotate(0deg) scale(1)' : 'rotate(-90deg) scale(0.2)',
               transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
             }}
