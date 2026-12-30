@@ -661,6 +661,40 @@ textarea:focus-visible {
 }
 
 /* ═══════════════════════════════════════════════
+   TAP TARGETS
+   Invisible hit-area expansion so small icon controls stay usable on touch.
+   The pseudo-element absorbs pointer events without affecting layout.
+═══════════════════════════════════════════════ */
+
+.tap-target {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tap-target::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: inherit;
+}
+
+.tap-target-lg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tap-target-lg::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: inherit;
+}
+
+/* ═══════════════════════════════════════════════
    DATA BLOB
 ═══════════════════════════════════════════════ */
 
@@ -915,8 +949,10 @@ select option {
     border-color var(--duration-base) var(--ease-base);
 }
 
-.micro-hover:hover {
-  border-color: var(--accent-border-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .micro-hover:hover {
+    border-color: var(--accent-border-subtle);
+  }
 }
 
 .micro-active:active {
@@ -994,9 +1030,11 @@ a.bento-card:hover,
    TOKENISED UTILITY CLASSES
 ═══════════════════════════════════════════════ */
 
-.card-hover:hover {
-  background: var(--surface-hover);
-  cursor: pointer;
+@media (hover: hover) and (pointer: fine) {
+  .card-hover:hover {
+    background: var(--surface-hover);
+    cursor: pointer;
+  }
 }
 
 /* Primary CTA button — solid accent fill */

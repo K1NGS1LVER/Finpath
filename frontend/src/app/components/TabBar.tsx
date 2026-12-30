@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useHoverCapable } from '@/lib/useHoverCapable';
 
 export interface TabItem {
   id: string;
@@ -47,6 +48,7 @@ function TabButton({
   onClick: (id: string) => void;
 }) {
   const [hovered, setHovered] = useState(false);
+  const hoverCapable = useHoverCapable();
 
   return (
     <button
@@ -54,7 +56,7 @@ function TabButton({
       type="button"
       aria-selected={isActive}
       onClick={() => onClick(tab.id)}
-      onMouseEnter={() => setHovered(true)}
+      onMouseEnter={() => hoverCapable && setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
         flex: 1,

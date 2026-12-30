@@ -16,6 +16,7 @@ import FinPathLogo from './FinPathLogo';
 import { useState, useEffect } from 'react';
 import { useFinPathStore } from '@/lib/store';
 import { useMotionDuration } from '@/lib/useReducedMotion';
+import { useHoverCapable } from '@/lib/useHoverCapable';
 import { toastSlide } from './motion-variants';
 
 interface SidebarProps {
@@ -31,6 +32,7 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
   const onboarded = useFinPathStore((s) => s.onboarded);
   const [collapsed, setCollapsed] = useState(false);
   const [showPennyToast, setShowPennyToast] = useState(true);
+  const hoverCapable = useHoverCapable();
   const toastDuration = useMotionDuration(0.25);
 
   useEffect(() => {
@@ -172,7 +174,7 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
         {/* Desktop Collapse — floating edge tab */}
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="hidden md:flex"
+          className="tap-target hidden md:flex"
           aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           style={{
             position: 'absolute',
@@ -193,11 +195,13 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
             transition: 'color 200ms ease, transform 200ms ease, box-shadow 200ms ease',
           }}
           onMouseEnter={(e) => {
+            if (!hoverCapable) return;
             e.currentTarget.style.color = 'var(--accent)';
             e.currentTarget.style.transform = 'translateY(-50%) scale(1.08)';
             e.currentTarget.style.boxShadow = 'var(--shadow-md)';
           }}
           onMouseLeave={(e) => {
+            if (!hoverCapable) return;
             e.currentTarget.style.color = 'var(--tertiary)';
             e.currentTarget.style.transform = 'translateY(-50%)';
             e.currentTarget.style.boxShadow = 'var(--shadow-sm)';
@@ -295,9 +299,11 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
                         cursor: 'pointer',
                       }}
                       onMouseEnter={(e) => {
-                        if (!active) e.currentTarget.style.background = 'var(--surface-hover)';
+                        if (!hoverCapable || !active) return;
+                        e.currentTarget.style.background = 'var(--surface-hover)';
                       }}
                       onMouseLeave={(e) => {
+                        if (!hoverCapable) return;
                         e.currentTarget.style.background = 'transparent';
                       }}
                     >
@@ -444,10 +450,11 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
               opacity: onboarded ? 1 : 0.5,
             }}
             onMouseEnter={(e) => {
-              if (!onboarded) return;
+              if (!hoverCapable || !onboarded) return;
               e.currentTarget.style.background = 'var(--surface-hover)';
             }}
             onMouseLeave={(e) => {
+              if (!hoverCapable) return;
               e.currentTarget.style.background = 'transparent';
             }}
           >
@@ -492,9 +499,11 @@ export default function Sidebar({ onPennyClick, mobileMenuOpen, setMobileMenuOpe
               cursor: 'pointer',
             }}
             onMouseEnter={(e) => {
+              if (!hoverCapable) return;
               e.currentTarget.style.background = 'var(--accent-hover)';
             }}
             onMouseLeave={(e) => {
+              if (!hoverCapable) return;
               e.currentTarget.style.background = 'var(--accent)';
             }}
           >
