@@ -95,7 +95,7 @@ export default function Auth({ isDark, setIsDark }: AuthScreenProps) {
       <button
         type="button"
         onClick={() => setIsDark(!isDark)}
-        className="absolute top-4 right-4 md:top-6 md:right-6 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-500 hover:opacity-110 active:scale-[0.97] z-40 bg-card shadow-sm border border-border text-card-foreground"
+        className="absolute top-4 right-4 md:top-6 md:right-6 w-10 h-10 md:w-12 md:h-12 rounded-full flex items-center justify-center transition-all duration-200 hover:opacity-110 active:scale-[0.97] z-40 bg-card shadow-sm border border-border text-card-foreground"
         aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       >
         {isDark ? (

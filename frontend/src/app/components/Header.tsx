@@ -117,7 +117,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
         >
           <Sun
             size={18}
-            className="icon-wireframe absolute transition-all duration-500"
+            className="icon-wireframe absolute transition-all duration-300"
             style={{
               opacity: isDark ? 0 : 1,
               filter: `blur(${iconBlur}px)`,
@@ -127,7 +127,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
           />
           <Moon
             size={18}
-            className="icon-wireframe absolute transition-all duration-500"
+            className="icon-wireframe absolute transition-all duration-300"
             style={{
               opacity: isDark ? 1 : 0,
               filter: `blur(${iconBlur}px)`,
