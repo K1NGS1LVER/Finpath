@@ -18,6 +18,12 @@ test-results/
 pp.md
 pp2.md
 
+# Dev / review scratch files (kept locally, not committed)
+.commandcode/taste/workflow/taste.md
+.worktrees/
+backend/uv.lock
+docs/research/
+
 # Screenshots / design review images
 /*.png
 
