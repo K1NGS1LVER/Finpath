@@ -2280,13 +2280,13 @@ a.bento-card:hover,
 
 .progress-fill {
   height: 100%;
-  transition: width var(--duration-morph) var(--ease-base);
+  transition: width var(--duration-morph) var(--ease-in-out);
   background-color: var(--accent);
 }
 
 .progress-fill-pending {
   height: 100%;
-  transition: width 1000ms var(--ease-base);
+  transition: width 1000ms var(--ease-in-out);
   background-color: var(--accent);
   opacity: 0.6;
   position: relative;
@@ -2695,7 +2695,7 @@ a.bento-card:hover,
 .debt-bar-fill {
   height: 100%;
   border-radius: var(--radius-full);
-  transition: width 1s var(--ease-base);
+  transition: width 1s var(--ease-in-out);
 }
 
 .debt-row-amount {
@@ -2805,7 +2805,7 @@ a.bento-card:hover,
   top: 0;
   height: 100%;
   border-radius: var(--radius-full);
-  transition: width 1.2s var(--ease-spring);
+  transition: width 1.2s var(--ease-in-out);
 }
 .goal-pct {
   min-width: 44px;
@@ -3016,7 +3016,7 @@ a.bento-card:hover,
 .sub-score-fill {
   height: 100%;
   border-radius: var(--radius-full);
-  transition: width 1.2s var(--ease-spring);
+  transition: width 1.2s var(--ease-in-out);
   background: var(--accent);
   opacity: 0.7;
 }
