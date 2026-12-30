@@ -131,7 +131,7 @@ export default function Celebrate() {
             background: 'var(--accent)',
             boxShadow: '0 0 72px var(--border)',
           }}
-          initial={{ scale: 0, rotate: -15 }}
+          initial={{ scale: 0.85, rotate: -15 }}
           animate={{ scale: 1, rotate: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.1 }}
         >

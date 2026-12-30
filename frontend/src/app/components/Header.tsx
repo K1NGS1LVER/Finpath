@@ -109,7 +109,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
             className="icon-wireframe absolute transition-all duration-500"
             style={{
               opacity: isDark ? 0 : 1,
-              transform: isDark ? 'rotate(90deg) scale(0)' : 'rotate(0deg) scale(1)',
+              transform: isDark ? 'rotate(90deg) scale(0.2)' : 'rotate(0deg) scale(1)',
               transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
             }}
           />
@@ -118,7 +118,7 @@ export default function Header({ isDark, setIsDark, onMenuClick }: HeaderProps) 
             className="icon-wireframe absolute transition-all duration-500"
             style={{
               opacity: isDark ? 1 : 0,
-              transform: isDark ? 'rotate(0deg) scale(1)' : 'rotate(-90deg) scale(0)',
+              transform: isDark ? 'rotate(0deg) scale(1)' : 'rotate(-90deg) scale(0.2)',
               transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
             }}
           />
