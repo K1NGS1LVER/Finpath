@@ -1013,8 +1013,8 @@ button:not(:disabled):active {
 
 .bento-card {
   transition:
-    transform 0.5s var(--ease-spring),
-    box-shadow 0.5s var(--ease-spring),
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s var(--ease-spring),
     background-color var(--duration-theme) var(--ease-base),
     color var(--duration-theme) var(--ease-base),
     border-color var(--duration-theme) var(--ease-base);
@@ -1024,6 +1024,8 @@ button.bento-card:hover,
 a.bento-card:hover,
 .bento-card.interactive:hover {
   border-color: var(--accent-border-subtle);
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: var(--shadow-md);
 }
 
 /* ═══════════════════════════════════════════════
