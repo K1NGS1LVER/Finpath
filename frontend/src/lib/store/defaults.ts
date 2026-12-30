@@ -50,6 +50,7 @@ export const defaultProfile: FinancialProfile = {
   debtGoalDeleted: false,
   milestones: [],
   contributions: [],
+  accounts: [],
   demoMode: false,
   dreams: [],
   ageYears: undefined,

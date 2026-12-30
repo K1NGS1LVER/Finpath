@@ -131,7 +131,7 @@ export default function Loading() {
             return (
               <div
                 key={i}
-                className="flex items-center gap-3 px-3 py-2.5 transition-all duration-500"
+                className="flex items-center gap-3 px-3 py-2.5 transition-all duration-200"
                 style={{
                   opacity: isDone ? 1 : 0.4,
                   transform: isDone ? 'scale(1) translateX(0)' : 'scale(0.98) translateX(-4px)',
@@ -141,7 +141,7 @@ export default function Loading() {
                 }}
               >
                 <div
-                  className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-500"
+                  className="w-7 h-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-200"
                   style={{
                     backgroundColor: isDone ? 'var(--accent)' : 'var(--border)',
                     color: isDone ? 'var(--on-secondary-accent)' : 'var(--secondary)',

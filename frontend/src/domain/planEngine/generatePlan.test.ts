@@ -118,4 +118,65 @@ describe('generatePlan (pure function)', () => {
 
     expect(planHighSurplus.totalMonths).toBeLessThan(planLowSurplus.totalMonths);
   });
+
+  it('metamorphic: higher debt monthly payment never shortens totalMonths', () => {
+    const base = {
+      income: makeIncome({ primary: 60000, total: 60000 }),
+      expenses: makeExpenses({ total: 30000 }),
+      goals: [makeGoal({ id: 'g1', targetAmount: 100000 })],
+      savings: 0,
+      investments: 0,
+    };
+
+    const lowDebt = generatePlan({ ...base, debts: makeDebts() });
+    const highDebt = generatePlan({
+      ...base,
+      debts: makeDebts({
+        items: [
+          {
+            id: 'd1',
+            name: 'x',
+            principal: 50000,
+            category: 'creditCard',
+            interestRate: 18,
+            monthlyPayment: 8000,
+            remainingMonths: 12,
+          },
+        ],
+        totalMonthly: 8000,
+      }),
+    });
+
+    expect(highDebt.totalMonths).toBeGreaterThanOrEqual(lowDebt.totalMonths);
+  });
+
+  it('metamorphic: more savings never lengthens totalMonths', () => {
+    const goal = makeGoal({ id: 'g1', targetAmount: 100000, timelineMonths: 24 });
+    const base = {
+      income: makeIncome({ primary: 60000, total: 60000 }),
+      expenses: makeExpenses({ total: 30000 }),
+      debts: makeDebts(),
+      goals: [goal],
+      investments: 0,
+    };
+
+    const planNoSavings = generatePlan({ ...base, savings: 0 });
+    const planSavings = generatePlan({ ...base, savings: 50000 });
+
+    expect(planSavings.totalMonths).toBeLessThanOrEqual(planNoSavings.totalMonths);
+  });
+
+  it('metamorphic: identical inputs always produce identical output (determinism across calls)', () => {
+    const input = {
+      income: makeIncome({ primary: 70000, total: 70000 }),
+      expenses: makeExpenses({ total: 30000 }),
+      debts: makeDebts(),
+      goals: [makeGoal({ id: 'g1', targetAmount: 150000 })],
+      savings: 20000,
+      investments: 10000,
+    };
+
+    const plans = Array.from({ length: 10 }, () => generatePlan(input));
+    plans.forEach((p) => expect(p).toEqual(plans[0]));
+  });
 });

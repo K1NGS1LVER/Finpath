@@ -592,8 +592,13 @@
     background-color var(--duration-base) var(--ease-base),
     color var(--duration-base) var(--ease-base),
     border-color var(--duration-base) var(--ease-base),
-    box-shadow var(--duration-base) var(--ease-base);
+    box-shadow var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
   white-space: nowrap;
+}
+
+.pill-button:not(:disabled):active {
+  scale: 0.97;
 }
 
 .pill-button:hover {
@@ -633,14 +638,16 @@ textarea:focus-visible {
 .button-press {
   transition:
     transform var(--duration-base) var(--ease-base),
-    opacity var(--duration-base) var(--ease-base);
+    opacity var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
 }
 
 .button-press:hover {
   filter: brightness(0.98);
 }
 
-.button-press:active {
+.button-press:not(:disabled):active {
+  scale: 0.97;
   filter: brightness(0.96);
 }
 
@@ -651,6 +658,40 @@ textarea:focus-visible {
 
 .button-press:disabled:hover {
   transform: none;
+}
+
+/* ═══════════════════════════════════════════════
+   TAP TARGETS
+   Invisible hit-area expansion so small icon controls stay usable on touch.
+   The pseudo-element absorbs pointer events without affecting layout.
+═══════════════════════════════════════════════ */
+
+.tap-target {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tap-target::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: inherit;
+}
+
+.tap-target-lg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tap-target-lg::before {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: inherit;
 }
 
 /* ═══════════════════════════════════════════════
@@ -908,8 +949,10 @@ select option {
     border-color var(--duration-base) var(--ease-base);
 }
 
-.micro-hover:hover {
-  border-color: var(--accent-border-subtle);
+@media (hover: hover) and (pointer: fine) {
+  .micro-hover:hover {
+    border-color: var(--accent-border-subtle);
+  }
 }
 
 .micro-active:active {
@@ -959,17 +1002,19 @@ button:not(:disabled):not(.pill-button):not(.btn-primary):not(.risk-btn):not(.pr
     box-shadow 0.4s var(--ease-spring),
     background-color var(--duration-theme) var(--ease-base),
     color var(--duration-theme) var(--ease-base),
-    border-color var(--duration-theme) var(--ease-base);
+    border-color var(--duration-theme) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
 }
 
 button:not(:disabled):active {
   opacity: 0.86;
+  scale: 0.97;
 }
 
 .bento-card {
   transition:
-    transform 0.5s var(--ease-spring),
-    box-shadow 0.5s var(--ease-spring),
+    transform 0.25s var(--ease-spring),
+    box-shadow 0.25s var(--ease-spring),
     background-color var(--duration-theme) var(--ease-base),
     color var(--duration-theme) var(--ease-base),
     border-color var(--duration-theme) var(--ease-base);
@@ -979,15 +1024,19 @@ button.bento-card:hover,
 a.bento-card:hover,
 .bento-card.interactive:hover {
   border-color: var(--accent-border-subtle);
+  transform: translateY(-4px) scale(1.01);
+  box-shadow: var(--shadow-md);
 }
 
 /* ═══════════════════════════════════════════════
    TOKENISED UTILITY CLASSES
 ═══════════════════════════════════════════════ */
 
-.card-hover:hover {
-  background: var(--surface-hover);
-  cursor: pointer;
+@media (hover: hover) and (pointer: fine) {
+  .card-hover:hover {
+    background: var(--surface-hover);
+    cursor: pointer;
+  }
 }
 
 /* Primary CTA button — solid accent fill */
@@ -1005,12 +1054,14 @@ a.bento-card:hover,
   transition:
     transform var(--duration-base) var(--ease-base),
     box-shadow var(--duration-base) var(--ease-base),
-    opacity var(--duration-base) var(--ease-base);
+    opacity var(--duration-base) var(--ease-base),
+    background-color var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
   cursor: pointer;
   border: none;
-  transition:
-    background-color var(--duration-base) var(--ease-base),
-    opacity var(--duration-base) var(--ease-base);
+}
+.btn-primary:not(:disabled):active {
+  scale: 0.97;
 }
 .btn-primary:hover {
   background: var(--accent-hover);
@@ -1575,10 +1626,15 @@ a.bento-card:hover,
     background-color var(--duration-base) var(--ease-base),
     border-color var(--duration-fast) var(--ease-base),
     background-color var(--duration-fast) var(--ease-base),
-    color var(--duration-fast) var(--ease-base);
+    color var(--duration-fast) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
   border: 1px solid var(--border);
   background: var(--surface-tint);
   color: var(--secondary);
+}
+
+.journey-priority-btn:not(:disabled):active {
+  scale: 0.97;
 }
 
 .journey-priority-btn.active {
@@ -1801,9 +1857,14 @@ a.bento-card:hover,
   text-align: left;
   transition:
     background-color var(--duration-base) var(--ease-base),
-    background-color var(--duration-base) var(--ease-base);
+    background-color var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
   width: 100%;
   cursor: pointer;
+}
+
+.risk-btn:not(:disabled):active {
+  scale: 0.97;
 }
 
 .risk-btn.active {
@@ -1867,7 +1928,12 @@ a.bento-card:hover,
     background-color var(--duration-base) var(--ease-base),
     background-color var(--duration-base) var(--ease-base),
     border-color var(--duration-base) var(--ease-base),
-    box-shadow var(--duration-base) var(--ease-base);
+    box-shadow var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
+}
+
+.preset-btn:not(:disabled):active {
+  scale: 0.97;
 }
 
 .preset-btn.active {
@@ -2254,13 +2320,13 @@ a.bento-card:hover,
 
 .progress-fill {
   height: 100%;
-  transition: width var(--duration-morph) var(--ease-base);
+  transition: width var(--duration-morph) var(--ease-in-out);
   background-color: var(--accent);
 }
 
 .progress-fill-pending {
   height: 100%;
-  transition: width 1000ms var(--ease-base);
+  transition: width 1000ms var(--ease-in-out);
   background-color: var(--accent);
   opacity: 0.6;
   position: relative;
@@ -2669,7 +2735,7 @@ a.bento-card:hover,
 .debt-bar-fill {
   height: 100%;
   border-radius: var(--radius-full);
-  transition: width 1s var(--ease-base);
+  transition: width 1s var(--ease-in-out);
 }
 
 .debt-row-amount {
@@ -2779,7 +2845,7 @@ a.bento-card:hover,
   top: 0;
   height: 100%;
   border-radius: var(--radius-full);
-  transition: width 1.2s var(--ease-spring);
+  transition: width 1.2s var(--ease-in-out);
 }
 .goal-pct {
   min-width: 44px;
@@ -2990,7 +3056,7 @@ a.bento-card:hover,
 .sub-score-fill {
   height: 100%;
   border-radius: var(--radius-full);
-  transition: width 1.2s var(--ease-spring);
+  transition: width 1.2s var(--ease-in-out);
   background: var(--accent);
   opacity: 0.7;
 }

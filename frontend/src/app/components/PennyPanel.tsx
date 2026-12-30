@@ -511,7 +511,7 @@ export default function PennyPanel({ open, onClose }: PennyPanelProps) {
             <button
               onClick={handleSend}
               disabled={isLoading || !input.trim()}
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 btn-accent-icon"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:scale-105 active:scale-[0.97] disabled:opacity-50 disabled:hover:scale-100 btn-accent-icon"
             >
               <Send size={18} />
             </button>

@@ -90,7 +90,7 @@ function JourneyGoalNode({
       whileTap={
         isDragging || !isActiveGoal
           ? undefined
-          : { scale: 0.93, transition: { type: 'spring', stiffness: 400, damping: 20 } }
+          : { scale: 0.97, transition: { type: 'spring', stiffness: 400, damping: 20 } }
       }
       onPointerDown={handleRipple}
       onMouseDown={(e) => {

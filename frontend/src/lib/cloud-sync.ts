@@ -26,6 +26,8 @@ const SYNCED_KEYS: (keyof FinancialProfile)[] = [
   'emergencyFund',
   'goals',
   'contributions',
+  'accounts',
+  'moneyDateReview',
   'currency',
   'strategy',
   'monthlySurplusReserve',

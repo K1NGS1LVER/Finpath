@@ -35,6 +35,12 @@ import { cardEntry, cappedStagger } from '@/app/components/motion-variants';
 import HealthScoreWidget from '@/app/components/HealthScoreWidget';
 import { buildCrossGoalInsights } from '@/lib/math/recommendations';
 import TabBar from '@/app/components/TabBar';
+import MoneyDateCard from '@/app/components/MoneyDateCard';
+import {
+  currentMoneyDateWeekKey,
+  getCurrentMonthContributionTotal,
+  getMoneyDateActions,
+} from '@/lib/money-date';
 import { useTabParam } from '@/app/hooks/useTabParam';
 
 const Month = lazy(() => import('./Month'));
@@ -155,6 +161,12 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
   const investments = useFinPathStore((s) => s.investments);
   const pendingGoalDecisions = useFinPathStore((s) => s.pendingGoalDecisions);
   const monthlySurplusReserve = useFinPathStore((s) => s.monthlySurplusReserve);
+  const plan = useFinPathStore((s) => s.plan);
+  const accounts = useFinPathStore((s) => s.accounts ?? []);
+  const contributions = useFinPathStore((s) => s.contributions);
+  const moneyDateReview = useFinPathStore((s) => s.moneyDateReview);
+  const recordMoneyDateOutcome = useFinPathStore((s) => s.recordMoneyDateOutcome);
+  const [deferredForSession, setDeferredForSession] = useState(false);
 
   const [tab, setTab] = useTabParam('tab', 'overview');
 
@@ -257,6 +269,7 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
         storageMode: 'local',
         milestones: [],
         contributions: [],
+        accounts: [],
       } as FinancialProfile),
     [
       income,
@@ -282,6 +295,22 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
           },
         ];
 
+  const moneyDateActions = useMemo(
+    () =>
+      getMoneyDateActions({
+        healthScoreActions: healthScore?.actions ?? [],
+        goals,
+        recommendedAllocations: plan?.recommendedAllocations ?? {},
+      }),
+    [healthScore, goals, plan],
+  );
+  const currentWeekKey = currentMoneyDateWeekKey();
+  const showMoneyDate =
+    !deferredForSession &&
+    (!moneyDateReview ||
+      moneyDateReview.weekKey !== currentWeekKey ||
+      moneyDateReview.outcome === 'deferred');
+
   return (
     <div className="dashboard-page">
       <TabBar
@@ -301,6 +330,29 @@ export default function Dashboard({ onPennyClick }: { onPennyClick: () => void }
               <h2 className="slashed-zero dashboard-title">Dashboard</h2>
             </div>
           </div>
+
+          {showMoneyDate && (
+            <motion.div
+              variants={cardEntry}
+              className="dashboard-grid"
+              style={{ marginBottom: 'var(--space-3)' }}
+            >
+              <MoneyDateCard
+                actions={moneyDateActions}
+                plan={plan}
+                contributionTotal={getCurrentMonthContributionTotal(contributions)}
+                accounts={accounts}
+                debts={debts.items ?? []}
+                onOutcome={(outcome, actionId) => {
+                  recordMoneyDateOutcome(currentWeekKey, outcome, actionId);
+                  if (outcome === 'deferred') setDeferredForSession(true);
+                }}
+                onCashflow={() => navigate('/cashflow')}
+                onDebt={() => navigate('/debt')}
+                onSettings={() => navigate('/settings')}
+              />
+            </motion.div>
+          )}
 
           {/* ── Bento grid ── */}
           <motion.div

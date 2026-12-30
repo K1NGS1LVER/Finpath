@@ -4,13 +4,13 @@ import { MotionConfig } from 'motion/react';
 import Landing from './screens/Landing';
 import Onboarding from './screens/Onboarding';
 import Loading from './screens/Loading';
-import Dashboard from './screens/Dashboard';
-import Journey from './screens/Journey';
 
-// Celebrate stays EAGER — it's the showpiece, a Suspense fallback would
-// ruin the motion sequence the moment a reviewer navigates to it.
-import Celebrate from './screens/Celebrate';
-import Settings from './screens/Settings';
+// Dashboard and Journey pull charts + Sankey canvas and are only needed once
+// the user is authenticated — defer them so the first paint stays light.
+const Dashboard = lazy(() => import('./screens/Dashboard'));
+const Journey = lazy(() => import('./screens/Journey'));
+
+// Celebrate and Settings only render on their own routes — defer both.
 import Auth from './screens/Auth';
 
 // Heavier secondary routes are lazy-loaded behind a RouteFallback skeleton.
@@ -18,6 +18,8 @@ const DesignSystem = lazy(() => import('./screens/DesignSystem'));
 const Debt = lazy(() => import('./screens/Debt'));
 const Cashflow = lazy(() => import('./screens/Cashflow'));
 const Affordability = lazy(() => import('./screens/Affordability'));
+const Celebrate = lazy(() => import('./screens/Celebrate'));
+const Settings = lazy(() => import('./screens/Settings'));
 // PDF export pulls pdf-lib + html-to-image (~heavy); only load once an
 // export actually starts.
 const PdfExportOverlay = lazy(() => import('./components/PdfExportOverlay'));
@@ -160,8 +162,16 @@ function AppContent() {
     navigate,
   ]);
 
-  // Show loading spinner while checking auth session
-  if (authLoading) {
+  // Public routes that render without waiting for auth (Landing, Auth,
+  // Onboarding, Loading). Everything else is private and waits for the session.
+  const publicPages = ['/', '/onboarding', '/loading', '/auth'];
+  const isPublicPage = publicPages.includes(location.pathname);
+  const showLayout = !isPublicPage;
+
+  // Show loading spinner while checking auth session — but only block private
+  // routes. Public pages (Landing/Auth/Onboarding) render immediately so the
+  // user sees something even while Supabase cold-starts.
+  if (authLoading && showLayout) {
     return (
       <div
         className="h-screen w-screen flex items-center justify-center"
@@ -179,27 +189,19 @@ function AppContent() {
             className="text-sm text-[var(--secondary)]"
             style={{ fontFamily: 'var(--font-body)' }}
           >
-            Loading...
+            Loading your plan…
           </span>
         </div>
       </div>
     );
   }
 
-  // If not authenticated, show auth screen (except for landing)
-  const isAuthPage = location.pathname === '/auth';
-  const isLandingPage = location.pathname === '/';
-
   // Demo mode unlocks read-only app access without a real auth user.
   const effectivelyAuthed = !!user || demoMode;
 
-  if (!effectivelyAuthed && !isLandingPage && !isAuthPage) {
+  if (!effectivelyAuthed && !isPublicPage) {
     return <Navigate to="/auth" replace />;
   }
-
-  // Redirect logic for authenticated users
-  const isPublicPage = ['/', '/onboarding', '/loading', '/auth'].includes(location.pathname);
-  const showLayout = !isPublicPage;
 
   // If authenticated + onboarded user visits landing or auth, redirect to dashboard
   if (
@@ -247,7 +249,9 @@ function AppContent() {
                   element={
                     <ErrorBoundary key={location.pathname} animate={false}>
                       <PageTransition>
-                        <Dashboard onPennyClick={() => setPennyOpen(true)} />
+                        <Suspense fallback={<RouteFallback />}>
+                          <Dashboard onPennyClick={() => setPennyOpen(true)} />
+                        </Suspense>
                       </PageTransition>
                     </ErrorBoundary>
                   }
@@ -257,7 +261,9 @@ function AppContent() {
                   element={
                     <ErrorBoundary key={location.pathname} animate={false}>
                       <PageTransition>
-                        <Journey onPennyClick={() => setPennyOpen(true)} />
+                        <Suspense fallback={<RouteFallback />}>
+                          <Journey onPennyClick={() => setPennyOpen(true)} />
+                        </Suspense>
                       </PageTransition>
                     </ErrorBoundary>
                   }
@@ -307,7 +313,9 @@ function AppContent() {
                   element={
                     <ErrorBoundary key={location.pathname} animate={false}>
                       <PageTransition>
-                        <Celebrate />
+                        <Suspense fallback={<RouteFallback />}>
+                          <Celebrate />
+                        </Suspense>
                       </PageTransition>
                     </ErrorBoundary>
                   }
@@ -317,7 +325,9 @@ function AppContent() {
                   element={
                     <ErrorBoundary key={location.pathname} animate={false}>
                       <PageTransition>
-                        <Settings />
+                        <Suspense fallback={<RouteFallback />}>
+                          <Settings />
+                        </Suspense>
                       </PageTransition>
                     </ErrorBoundary>
                   }

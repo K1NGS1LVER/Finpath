@@ -447,7 +447,7 @@ export default function Onboarding({ isDark, setIsDark }: OnboardingProps) {
         }
         input::placeholder { color: var(--secondary); opacity: 0.5; }
         select option { background-color: var(--card); color: var(--card-foreground); }
-        .goal-option { transition: all 0.3s ease; }
+        .goal-option { transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease; }
         .goal-option:hover { border-color: var(--accent-border-subtle); }
         .goal-option.selected { border-color: var(--accent); background: var(--accent-subtle); }
       `}</style>

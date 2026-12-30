@@ -4,7 +4,15 @@
 // ============================================================
 
 import type { StateCreator } from 'zustand';
-import type { DebtItem, DebtProfile, ExpenseProfile, FinancialProfile, IncomeProfile } from '../types';
+import type {
+  AssetAccount,
+  DebtItem,
+  DebtProfile,
+  ExpenseProfile,
+  FinancialProfile,
+  IncomeProfile,
+  MoneyDateReview,
+} from '../types';
 import {
   hasDebt,
   normalizeActiveGoalPriorities,
@@ -22,6 +30,14 @@ export interface ProfileSlice {
   setInvestments: (investments: number) => void;
   setEmergencyFund: (fund: number) => void;
   setAgeYears: (age: number | undefined) => void;
+  addAccount: (account: AssetAccount) => void;
+  updateAccount: (id: string, patch: Partial<Omit<AssetAccount, 'id'>>) => void;
+  removeAccount: (id: string) => void;
+  recordMoneyDateOutcome: (
+    weekKey: string,
+    outcome: MoneyDateReview['outcome'],
+    actionId?: string,
+  ) => void;
   updateSettings: (data: {
     income?: number;
     expenses?: Partial<ExpenseProfile>;
@@ -29,10 +45,7 @@ export interface ProfileSlice {
   }) => void;
 }
 
-export const createProfileSlice: StateCreator<FinPathStore, [], [], ProfileSlice> = (
-  set,
-  get,
-) => ({
+export const createProfileSlice: StateCreator<FinPathStore, [], [], ProfileSlice> = (set, get) => ({
   setIncome: (income) => {
     const netRate = income.netRate ?? get().income.netRate ?? 1.0;
     const netMonthly = Math.round(
@@ -100,6 +113,28 @@ export const createProfileSlice: StateCreator<FinPathStore, [], [], ProfileSlice
     store.computeHealthScore();
     store.generatePlan();
   },
+  addAccount: (account) =>
+    set((state) => ({
+      accounts: [...(state.accounts ?? []), account],
+      lastUpdated: Date.now(),
+    })),
+  updateAccount: (id, patch) =>
+    set((state) => ({
+      accounts: (state.accounts ?? []).map((account) =>
+        account.id === id ? { ...account, ...patch } : account,
+      ),
+      lastUpdated: Date.now(),
+    })),
+  removeAccount: (id) =>
+    set((state) => ({
+      accounts: (state.accounts ?? []).filter((account) => account.id !== id),
+      lastUpdated: Date.now(),
+    })),
+  recordMoneyDateOutcome: (weekKey, outcome, actionId) =>
+    set({
+      moneyDateReview: { weekKey, outcome, ...(actionId ? { actionId } : {}) },
+      lastUpdated: Date.now(),
+    }),
   setAgeYears: (age) => set({ ageYears: age, lastUpdated: Date.now() }),
 
   updateSettings: (data) => {
