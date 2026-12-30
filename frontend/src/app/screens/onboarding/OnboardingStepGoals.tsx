@@ -233,7 +233,7 @@ function CustomGoalRow({
           <button
             type="button"
             onClick={onRemove}
-            className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:opacity-110 active:scale-95"
+            className="w-7 h-7 rounded-full flex items-center justify-center transition-all hover:opacity-110 active:scale-[0.97]"
             style={{ background: 'var(--surface-tint)', color: 'var(--secondary)' }}
             aria-label={`Remove ${customName || 'custom goal'}`}
           >

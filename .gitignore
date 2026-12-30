@@ -12,6 +12,7 @@ install.ps1
 css_audit.md
 .vscode/
 todo.md
+button.md
 playwright-report/
 test-results/
 pp.md

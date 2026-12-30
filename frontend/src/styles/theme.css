@@ -592,8 +592,13 @@
     background-color var(--duration-base) var(--ease-base),
     color var(--duration-base) var(--ease-base),
     border-color var(--duration-base) var(--ease-base),
-    box-shadow var(--duration-base) var(--ease-base);
+    box-shadow var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
   white-space: nowrap;
+}
+
+.pill-button:not(:disabled):active {
+  scale: 0.97;
 }
 
 .pill-button:hover {
@@ -633,14 +638,16 @@ textarea:focus-visible {
 .button-press {
   transition:
     transform var(--duration-base) var(--ease-base),
-    opacity var(--duration-base) var(--ease-base);
+    opacity var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
 }
 
 .button-press:hover {
   filter: brightness(0.98);
 }
 
-.button-press:active {
+.button-press:not(:disabled):active {
+  scale: 0.97;
   filter: brightness(0.96);
 }
 
@@ -959,11 +966,13 @@ button:not(:disabled):not(.pill-button):not(.btn-primary):not(.risk-btn):not(.pr
     box-shadow 0.4s var(--ease-spring),
     background-color var(--duration-theme) var(--ease-base),
     color var(--duration-theme) var(--ease-base),
-    border-color var(--duration-theme) var(--ease-base);
+    border-color var(--duration-theme) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
 }
 
 button:not(:disabled):active {
   opacity: 0.86;
+  scale: 0.97;
 }
 
 .bento-card {
@@ -1005,12 +1014,14 @@ a.bento-card:hover,
   transition:
     transform var(--duration-base) var(--ease-base),
     box-shadow var(--duration-base) var(--ease-base),
-    opacity var(--duration-base) var(--ease-base);
+    opacity var(--duration-base) var(--ease-base),
+    background-color var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
   cursor: pointer;
   border: none;
-  transition:
-    background-color var(--duration-base) var(--ease-base),
-    opacity var(--duration-base) var(--ease-base);
+}
+.btn-primary:not(:disabled):active {
+  scale: 0.97;
 }
 .btn-primary:hover {
   background: var(--accent-hover);
@@ -1575,10 +1586,15 @@ a.bento-card:hover,
     background-color var(--duration-base) var(--ease-base),
     border-color var(--duration-fast) var(--ease-base),
     background-color var(--duration-fast) var(--ease-base),
-    color var(--duration-fast) var(--ease-base);
+    color var(--duration-fast) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
   border: 1px solid var(--border);
   background: var(--surface-tint);
   color: var(--secondary);
+}
+
+.journey-priority-btn:not(:disabled):active {
+  scale: 0.97;
 }
 
 .journey-priority-btn.active {
@@ -1801,9 +1817,14 @@ a.bento-card:hover,
   text-align: left;
   transition:
     background-color var(--duration-base) var(--ease-base),
-    background-color var(--duration-base) var(--ease-base);
+    background-color var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
   width: 100%;
   cursor: pointer;
+}
+
+.risk-btn:not(:disabled):active {
+  scale: 0.97;
 }
 
 .risk-btn.active {
@@ -1867,7 +1888,12 @@ a.bento-card:hover,
     background-color var(--duration-base) var(--ease-base),
     background-color var(--duration-base) var(--ease-base),
     border-color var(--duration-base) var(--ease-base),
-    box-shadow var(--duration-base) var(--ease-base);
+    box-shadow var(--duration-base) var(--ease-base),
+    scale var(--duration-fast) var(--ease-spring);
+}
+
+.preset-btn:not(:disabled):active {
+  scale: 0.97;
 }
 
 .preset-btn.active {
